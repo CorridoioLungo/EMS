@@ -71,7 +71,12 @@ def view_setup(state, clients=0):
         s.header("WIFI OK")
         s.text(2, 14, ("Rete %s" % HOME_SSID)[:21])
         s.text(2, 28, "Configura da:")
-        s.text(2, 38, "http://%s" % HOME_IP)
+        url = "http://%s" % HOME_IP
+        if len(url) <= 21:                  # una riga = 21 caratteri
+            s.text(2, 38, url)
+        else:
+            s.text(2, 38, "http://")
+            s.text(2, 48, HOME_IP)
         return s
     s.header("CONFIGURA IL WIFI")
     if clients > 0:

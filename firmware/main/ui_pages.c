@@ -528,8 +528,15 @@ static void view_setup(uint8_t *fb, const ui_data_t *d, int frame)
         snprintf(s, sizeof s, "Rete %.16s", d->ssid);
         text(fb, 2, 14, s, 1);
         text(fb, 2, 28, "Configura da:", 1);
+        // Una riga contiene 21 caratteri: "http://" + un IP lungo (es. 192.168.168.178) sono 22,
+        // quindi in quel caso l'indirizzo va sulla riga sotto.
         snprintf(s, sizeof s, "http://%s", d->ip);
-        text(fb, 2, 38, s, 1);
+        if (strlen(s) <= 21) {
+            text(fb, 2, 38, s, 1);
+        } else {
+            text(fb, 2, 38, "http://", 1);
+            text(fb, 2, 48, d->ip, 1);
+        }
         return;
     }
     header(fb, "CONFIGURA IL WIFI", -1);

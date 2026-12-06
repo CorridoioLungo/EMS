@@ -51,6 +51,9 @@ static int64_t setup_since_us, connect_started_us, done_at_us, last_retry_us, la
 static int last_reason;
 static bool dns_started;
 static bool retry_pending;                  // tentativo automatico della rete di casa in corso
+// Cambiando rete da collegata, l'evento di disconnessione della vecchia rete arriva dopo che
+// il nuovo collegamento è già partito: va ignorato (niente nuovo tentativo, niente cambio stato).
+static volatile bool skip_next_disconnect;
 
 static int64_t now_us(void) { return esp_timer_get_time(); }
 static int secs_since(int64_t t) { return (int)((now_us() - t) / 1000000); }
@@ -226,6 +229,10 @@ static void wifi_event_handler(void *arg, esp_event_base_t base, int32_t id, voi
         info.ip[0] = 0;
         wifi_setup_state_t st = info.state;
         xSemaphoreGive(lock);
+        if (skip_next_disconnect) {          // vecchia rete lasciata da wifi_task: già gestito
+            skip_next_disconnect = false;
+            return;
+        }
         if (was || disconnected_since_us == 0) disconnected_since_us = now_us();
         // fuori dalla configurazione, o mentre prova la rete scelta, continua a riprovare
         if (info.has_credentials && (st == WIFI_SETUP_OFF || st == WIFI_SETUP_CONNECTING)) {
@@ -239,6 +246,7 @@ static void wifi_event_handler(void *arg, esp_event_base_t base, int32_t id, voi
         snprintf(info.ip, sizeof(info.ip), IPSTR, IP2STR(&ev->ip_info.ip));
         info.error[0] = 0;
         xSemaphoreGive(lock);
+        skip_next_disconnect = false;   // ormai collegata alla nuova rete: non ignorare più nulla
         disconnected_since_us = 0;
         ESP_LOGI(TAG, "Connesso, IP " IPSTR, IP2STR(&ev->ip_info.ip));
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_AP_STACONNECTED) {
@@ -291,7 +299,13 @@ static void wifi_task(void *arg)
             info.has_credentials = true;
             info.error[0] = 0;
             if (info.state != WIFI_SETUP_OFF) info.state = WIFI_SETUP_CONNECTING;
+            // Da qui conta solo un nuovo IP: se era già collegata, la disconnessione arriva
+            // in ritardo e senza questo lo stato passerebbe subito a "collegata".
+            skip_next_disconnect = info.sta_connected;
+            info.sta_connected = false;
+            info.ip[0] = 0;
             xSemaphoreGive(lock);
+            disconnected_since_us = now_us();
             strcpy(sta_pass, pass);
             nvs_save_creds(ssid, pass);
             ESP_LOGI(TAG, "Nuova rete di casa salvata, provo a collegarmi");
