@@ -68,7 +68,9 @@ surplus = −P_grid                         (what is being exported right now)
 every second:
   no valid grid reading for 10 s      → switch off every AUTO outlet
   import > 2900 W for 2 s             → cut the least important outlet that is on
-  a measurement is running            → wait (it would spoil the measurement)
+  a measurement is running            → wait (it would spoil the measurement),
+                                        unless the import does not come from that outlet:
+                                        then stop measuring and switch it off
   the most important outlet that fits
      (surplus ≥ its power + 200 W)    → switch it on after 60 s
   it fits only without less important

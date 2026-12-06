@@ -73,8 +73,20 @@ misurarla. La mediana non viene falsata dai picchi del frigorifero e degli altri
   prese meno importanti (accese da almeno `min_on_s`) il prelievo si annulla, si spengono quelle;
   altrimenti si spegne subito la presa appena provata, che ora ha una potenza nota e verrà
   riaccesa quando ci sta.
-- Mentre è in corso una misura (circa 90 s) non si accendono altre prese e non si spegne nulla per
-  prelievo, perché la misura verrebbe falsata. Il distacco resta sempre attivo.
+- Mentre è in corso una misura (circa 90 s) non si accendono altre prese e il normale spegnimento
+  per prelievo aspetta, perché la misura verrebbe falsata. Il distacco resta sempre attivo.
+- **Misura interrotta**: se durante la misura si preleva per motivi che non dipendono dalla presa in
+  misura (cala il sole, si accende altro in casa), oltre `off_import_w` per `off_delay_s`, la misura
+  viene abbandonata e quella presa viene spenta. La potenza già nota non cambia. Il prelievo che non
+  dipende dalla presa è:
+  - per una presa già misurata: il prelievo meno la sua potenza nota;
+  - per una prova (potenza ignota): il consumo della casa prima dell'accensione meno il FV attuale,
+    cioè il prelievo che ci sarebbe senza la presa. Serve il misuratore FV.
+
+  Così una presa grande provata con poco surplus non viene interrotta dal suo stesso consumo:
+  decide la fine della prova (vedi sopra). Prova al banco: rimisura di un boiler da 1200 W, FV da
+  2000 a 0 W → spento dopo 11 s; lo stesso con una prova; prova di un boiler da 1200 W con 300 W di
+  surplus e FV stabile → non interrotta, misurato 1202 W, poi spento per surplus insufficiente.
 
 ## Simulazione
 

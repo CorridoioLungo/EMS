@@ -5,6 +5,14 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### Measurement interrupted on external import
+- While an outlet is being measured, import that does not come from that outlet (sun gone,
+  another appliance) above `off_import_w` for `off_delay_s` now stops the measurement and switches
+  the outlet off, instead of waiting up to 90 s. A big outlet probed with little surplus is not
+  affected by its own consumption.
+- WiFi setup: fixed the screen going back to "CONFIGURA IL WIFI" after "Collega" when the board
+  was already on the home network; a long IP address now wraps on the "WIFI OK" screen.
+
 ### Public release
 - Repository prepared for publication: README and documentation in English and Italian
   (`docs/en`, `docs/it`), screenshots and OLED animations in `docs/images`, OLED preview tools in

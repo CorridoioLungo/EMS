@@ -77,8 +77,21 @@ other loads.
   `off_import_w`: if switching off less important outlets (on for at least `min_on_s`) cancels the
   import, those go off; otherwise the probed outlet goes off at once. It now has a known power and
   will come back when it fits.
-- While a measurement is running (about 90 s) no other outlet is switched on and nothing is
-  switched off for import, because it would spoil the measurement. Load shedding is always active.
+- While a measurement is running (about 90 s) no other outlet is switched on and the normal
+  switching off for import waits, because it would spoil the measurement. Load shedding is always
+  active.
+- **Measurement interrupted**: if during the measurement the house imports for reasons that do not
+  depend on the outlet being measured (the sun goes, something else is switched on), above
+  `off_import_w` for `off_delay_s`, the measurement is dropped and that outlet is switched off. Its
+  known power does not change. The import that does not depend on the outlet is:
+  - for an outlet already measured: import minus its known power;
+  - for a probe (power unknown): house consumption before switching on minus the PV now, i.e. the
+    import there would be without the outlet. This needs the PV meter.
+
+  So a big outlet probed with little surplus is not interrupted by its own consumption: the end of
+  the probe decides (see above). Bench test: re-measuring a 1200 W heater, PV from 2000 to 0 W →
+  switched off after 11 s; same with a probe; a 1200 W probe with 300 W of surplus and steady PV →
+  not interrupted, measured 1202 W, then switched off for insufficient surplus.
 
 ## Simulation
 

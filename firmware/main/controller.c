@@ -13,6 +13,8 @@
  * Dopo ogni accensione misura di quanto è salito il consumo della casa:
  *  - nessun aumento significativo -> la presa "non assorbe" (vuota, spenta, in temperatura): si riprova più tardi
  *  - altrimenti aggiorna la potenza misurata della presa (salvata in NVS)
+ *  - se durante la misura si preleva per motivi esterni alla presa (cala il sole, si accende altro)
+ *    oltre off_import_w per off_delay_s, la misura viene interrotta e la presa spenta
  */
 
 #include "controller.h"
@@ -263,7 +265,7 @@ static bool off_long_enough(int i, const settings_t *s)
 
 static void controller_task(void *arg)
 {
-    int on_timer = 0, off_timer = 0, shed_timer = 0;
+    int on_timer = 0, off_timer = 0, shed_timer = 0, abort_timer = 0;
     bool shedding = false;
     TickType_t wake = xTaskGetTickCount();
 
@@ -327,7 +329,7 @@ static void controller_task(void *arg)
             for (int i = 0; i < LOAD_COUNT; i++) {
                 if (rt[i].on && s.load[i].mode == LOAD_MODE_AUTO) set_load(&s, i, false, "misura assente");
             }
-            on_timer = off_timer = shed_timer = 0;
+            on_timer = off_timer = shed_timer = abort_timer = 0;
             swap_pending = -1;
             state_msg = "MISURA ASSENTE";
         } else {
@@ -417,8 +419,35 @@ static void controller_task(void *arg)
                 on_timer = off_timer = 0;
             }
 
+            // 2c) Misura interrotta: durante una misura lo spegnimento per prelievo è sospeso, ma se si
+            //     preleva per motivi che non dipendono dalla presa in misura (cala il sole, si accende
+            //     altro in casa) non ha senso aspettare i ~90 s della misura: la presa viene spenta.
+            //     Prelievo "esterno":
+            //      - presa già misurata: prelievo meno la sua potenza nota;
+            //      - presa in prova (potenza ignota): consumo della casa prima dell'accensione meno il
+            //        FV attuale, cioè il prelievo che ci sarebbe senza la presa. Serve il misuratore FV.
+            //     Così una presa grande provata con poco surplus non viene interrotta dal suo stesso
+            //     consumo: in quel caso decide la fine della prova (finish_learning).
+            int meas = -1;
+            for (int i = 0; i < LOAD_COUNT; i++) {
+                if (rt[i].learn != LEARN_IDLE && s.load[i].mode == LOAD_MODE_AUTO) meas = i;
+            }
+            float external = NAN;
+            if (meas >= 0) {
+                if (s.load[meas].learned) external = grid - s.load[meas].power_w;
+                else if (ref_ok) external = rt[meas].baseline - m.pv_w;
+            }
+            abort_timer = (!isnan(external) && external > s.off_import_w) ? abort_timer + 1 : 0;
+            if (abort_timer >= s.off_delay_s) {
+                char why[48];
+                snprintf(why, sizeof(why), "misura interrotta, prelievo %d W", (int)grid);
+                set_load(&s, meas, false, why);
+                abort_timer = off_timer = 0;
+            }
+
             // 3) Spegnimento quando si preleva: la presa a priorità più bassa.
-            //    Durante una misura si aspetta che finisca (resta comunque attivo il distacco).
+            //    Durante una misura si aspetta che finisca o che venga interrotta (sopra);
+            //    resta comunque attivo il distacco.
             off_timer = (grid > s.off_import_w && !learning && swap_pending < 0) ? off_timer + 1 : 0;
             if (off_timer >= s.off_delay_s) {
                 int victim = lowest_priority_on(&s, order, true, s.min_on_s);

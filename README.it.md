@@ -71,7 +71,9 @@ surplus = −P_rete                           (quanto si sta immettendo adesso)
 ogni secondo:
   nessuna lettura valida della rete da 10 s → spegne tutte le prese in AUTO
   prelievo > 2900 W per 2 s                 → stacca la presa accesa meno importante
-  è in corso una misura                     → aspetta (la falserebbe)
+  è in corso una misura                     → aspetta (la falserebbe), a meno che il
+                                              prelievo non venga da altro: allora la
+                                              interrompe e spegne quella presa
   la presa più importante che ci sta
      (surplus ≥ sua potenza + 200 W)        → la accende dopo 60 s
   ci sta solo senza le prese
