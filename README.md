@@ -115,6 +115,7 @@ Single phase. Built for a 3 kW contract; the threshold is a parameter.
 | Wiring, pins, Modbus registers | [WIRING](docs/en/WIRING.md) | [CABLAGGIO](docs/it/CABLAGGIO.md) |
 | Control logic | [CONTROL](docs/en/CONTROL.md) | [CONTROLLO](docs/it/CONTROLLO.md) |
 | Web page, parameters, simulation | [USAGE](docs/en/USAGE.md) | [USO](docs/it/USO.md) |
+| Field test checklist and logger | [FIELD_TEST](docs/en/FIELD_TEST.md) | [PROVA_SUL_CAMPO](docs/it/PROVA_SUL_CAMPO.md) |
 | Display: animation and pages | [DISPLAY](docs/en/DISPLAY.md) | [DISPLAY](docs/it/DISPLAY.md) |
 | Bill of materials | [BOM](docs/en/BOM.md) | [DISTINTA](docs/it/DISTINTA.md) |
 | Firmware, build, MQTT, preview tools | [FIRMWARE](docs/en/FIRMWARE.md) | [FIRMWARE](docs/it/FIRMWARE.md) |
@@ -130,6 +131,7 @@ firmware/            ESP-IDF project (main/ = all the sources)
 docs/en, docs/it     documentation in English and Italian
 docs/images          screenshots and OLED animations
 tools/oled_preview   render the OLED screens on a PC (same C code as the firmware)
+tools/field_log.py   log the board to CSV during the field test
 ```
 
 ## ⚠️ Safety

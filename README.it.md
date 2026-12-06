@@ -118,6 +118,7 @@ Impianto monofase. Pensato per un contratto da 3 kW; la soglia è un parametro.
 | Cablaggio, pin, registri Modbus | [CABLAGGIO](docs/it/CABLAGGIO.md) | [WIRING](docs/en/WIRING.md) |
 | Logica di controllo | [CONTROLLO](docs/it/CONTROLLO.md) | [CONTROL](docs/en/CONTROL.md) |
 | Pagina web, parametri, simulazione | [USO](docs/it/USO.md) | [USAGE](docs/en/USAGE.md) |
+| Prova sul campo: controlli e registratore | [PROVA_SUL_CAMPO](docs/it/PROVA_SUL_CAMPO.md) | [FIELD_TEST](docs/en/FIELD_TEST.md) |
 | Display: animazione e pagine | [DISPLAY](docs/it/DISPLAY.md) | [DISPLAY](docs/en/DISPLAY.md) |
 | Distinta componenti | [DISTINTA](docs/it/DISTINTA.md) | [BOM](docs/en/BOM.md) |
 | Firmware, compilazione, MQTT, anteprime | [FIRMWARE](docs/it/FIRMWARE.md) | [FIRMWARE](docs/en/FIRMWARE.md) |
@@ -130,6 +131,7 @@ firmware/            progetto ESP-IDF (main/ = tutti i sorgenti)
 docs/it, docs/en     documentazione in italiano e in inglese
 docs/images          screenshot e animazioni del display
 tools/oled_preview   disegna le schermate dell'OLED sul PC (stesso codice C del firmware)
+tools/field_log.py   registra la scheda in CSV durante la prova sul campo
 ```
 
 ## ⚠️ Sicurezza
