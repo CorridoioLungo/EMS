@@ -24,7 +24,6 @@
 #define MQTT_PASSWORD ""
 #endif
 
-#define DEVICE_ID "kc868_a6_001"
 #define DEVICE_NAME "EMS KC868-A6"
 
 // ---------------------------------------------------------------------------

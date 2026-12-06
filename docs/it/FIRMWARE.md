@@ -41,7 +41,7 @@ server web, il DNS della configurazione WiFi e MQTT ne usano più dei 10 di defa
 
 | File | Cosa fa |
 |---|---|
-| `main.c` | ordine di avvio: impostazioni, relè, display + animazione, misure, controllo, WiFi, MQTT, server web, pagine; poi pubblica i valori MQTT ogni 5 s |
+| `main.c` | ordine di avvio: impostazioni, relè, display + animazione, misure, controllo, WiFi, MQTT, server web, pagine; poi chiama la pubblicazione MQTT una volta al secondo |
 | `config.h` | pin, indirizzi I2C, numero di relè, ID Modbus |
 | `settings.c` | parametri e configurazione delle prese in NVS |
 | `modbus_rtu.c` | master Modbus RTU minimale sulla RS485 (UART2, IO27/IO14) |
@@ -54,7 +54,7 @@ server web, il DNS della configurazione WiFi e MQTT ne usano più dei 10 di defa
 | `ui_pages.c` | pagine a rotazione, viste delle azioni e schermata di configurazione |
 | `wifi.c` | rete di casa in NVS, rete della scheda `EMS-xxxx` per la configurazione, DNS per la pagina che si apre da sola, tasto USER |
 | `webserver.c` | pagine web e API JSON |
-| `mqtt_manager.c` | client MQTT, attivo solo se `MQTT_BROKER_URI` non è vuoto |
+| `mqtt_manager.c` | client MQTT e discovery di Home Assistant; broker impostato dalla pagina web |
 
 La parte di disegno di `boot_anim.c` e `ui_pages.c` è C puro senza dipendenze da ESP-IDF (le parti
 FreeRTOS sono sotto `#ifdef ESP_PLATFORM`): per questo le anteprime qui sotto girano sul PC.
@@ -78,27 +78,58 @@ Tutto sulla porta 80, senza autenticazione: tieni la scheda su una rete fidata.
 | GET | `/api/wifi/status` | stato del WiFi e della configurazione |
 | GET | `/api/wifi/scan` | reti visibili |
 | POST | `/api/wifi` | salva la rete di casa (`ssid`, `pass`) e si collega |
+| POST | `/api/mqtt` | salva il broker (`uri`, `user`, `pass`; senza `pass` la password resta quella di prima) |
 
 ## MQTT e Home Assistant (facoltativi)
 
-Il controllo funziona da solo, senza MQTT. MQTT si attiva impostando `MQTT_BROKER_URI` in
-`main/secrets.h` (es. `mqtt://192.168.1.10`); se è vuoto resta spento.
+Il controllo funziona da solo, senza MQTT. Per collegarlo a Home Assistant servono un broker MQTT
+(es. l'add-on *Mosquitto broker*) e l'integrazione MQTT di Home Assistant.
 
-Topic pubblicati ogni 5 s (base `ems/<device_id>/`, default `kc868_a6_001`):
+**Impostare il broker.** Nella pagina web, riquadro *MQTT / Home Assistant*: indirizzo
+(`mqtt://192.168.1.10`, oppure `mqtts://` per TLS), utente e password, poi *Salva e collega*. La scheda si
+collega subito e mostra *collegato* oppure l'errore (*broker non raggiungibile*, *utente o
+password rifiutati*). Indirizzo vuoto = MQTT spento. I valori restano salvati nella scheda;
+`MQTT_BROKER_URI`, `MQTT_USERNAME` e `MQTT_PASSWORD` di `main/secrets.h` servono solo finché non se
+ne salva uno dalla pagina. La password non esce mai dalla scheda: la pagina mostra solo se c'è.
 
-| Topic | Unità |
-|---|---|
-| `sensor/grid_power` | W (positivo prelievo, negativo immissione) |
-| `sensor/pv_power` | W |
-| `sensor/house_power` | W |
-| `sensor/voltage` | V |
-| `sensor/grid_import_kwh`, `sensor/grid_export_kwh`, `sensor/pv_kwh` | kWh |
-| `relay/<n>/state` | ON / OFF |
-| `status` | online / offline (last will) |
+**Cosa compare in Home Assistant.** Con il broker collegato la scheda pubblica i messaggi di
+discovery (`homeassistant/<tipo>/<id>/<oggetto>/config`, retained) e compare da solo un
+dispositivo *EMS KC868-A6*, con il link alla pagina web:
 
-All'avvio vengono pubblicati i messaggi di discovery (`homeassistant/...`): i sensori compaiono da
-soli in Home Assistant. I relè 1–6 sono tutti gestiti dal controllo delle prese e ignorano i
-comandi MQTT: le modalità si cambiano dalla pagina web.
+| Entità | Tipo | Note |
+|---|---|---|
+| Potenza rete, Potenza FV, Consumo casa | sensor, W | rete positiva = prelievo |
+| Tensione rete | sensor, V | |
+| Energia prelevata, Energia immessa, Energia prodotta | sensor, kWh | `total_increasing`: utilizzabili nella dashboard Energia |
+| Stato, Ultimo evento | sensor | testo dello stato del controllo e dell'ultimo evento |
+| Distacco, Problema misure | binary_sensor | distacco in corso; misuratori non letti |
+| *&lt;presa&gt;* modalità | select | AUTO / OFF / ON, cambia la modalità della presa |
+| *&lt;presa&gt;* | binary_sensor | relè chiuso |
+| *&lt;presa&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta |
+| *&lt;presa&gt;* potenza misurata | sensor, W | 0 finché non è misurata |
+| *&lt;presa&gt;* rimisura | button | dimentica la potenza misurata |
+| i 9 parametri del controllo | number | nella sezione *configurazione*; stessi limiti della pagina web |
+
+Compaiono solo le prese usate, con il loro nome; abilitare, disabilitare o rinominare una presa
+aggiorna Home Assistant. Il verso dei misuratori (`grid_sign`, `pv_sign`) si cambia solo dalla
+pagina web.
+
+**Topic** (base `ems/<id>/`, dove `<id>` è `ems_` seguito dalle ultime 6 cifre esadecimali del MAC
+della scheda, mostrato nella pagina web):
+
+| Topic | Verso | Contenuto |
+|---|---|---|
+| `status` | scheda → | `online` / `offline` (last will, retained) |
+| `sensor/<nome>` | scheda → | numero, ogni 5 s: `grid_power`, `pv_power`, `house_power`, `voltage`, `grid_import_kwh`, `grid_export_kwh`, `pv_kwh` |
+| `ctrl` | scheda → | JSON `{"status","event","shedding","measure"}`, quando cambia |
+| `load/<n>` | scheda → | JSON `{"mode","on","state","power"}` della presa n (1–6), quando cambia |
+| `params` | scheda → | JSON con tutti i parametri, quando cambia |
+| `load/<n>/mode/set` | → scheda | `AUTO`, `OFF` o `ON` |
+| `load/<n>/forget` | → scheda | qualunque contenuto: rimisura la presa |
+| `param/<nome>/set` | → scheda | nuovo valore (es. `param/margin_w/set` → `250`); valori fuori limite ignorati |
+
+Si pubblicano solo valori validi: senza misuratore di rete niente valori di rete, senza misuratore
+FV niente valori FV. Tutto viene ripubblicato anche ogni 5 minuti e a ogni ricollegamento.
 
 ## Anteprime dell'OLED sul PC
 

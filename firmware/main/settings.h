@@ -57,6 +57,24 @@ esp_err_t settings_reset(void);           // parametri di default, prese invaria
 // Dimentica la potenza misurata di tutte le prese (es. uscendo dalla simulazione)
 esp_err_t settings_forget_all_power(void);
 
+// Tabella dei parametri modificabili (pagina web e Home Assistant usano la stessa)
+typedef struct {
+    const char *key;      // nome nell'API e nei topic MQTT, es. "margin_w"
+    const char *name;     // nome mostrato
+    const char *unit;     // "W", "s" o ""
+    int min, max;         // valori ammessi
+    bool sign;            // true: ammessi solo 1 e -1 (verso dei misuratori)
+} settings_param_t;
+
+extern const settings_param_t settings_params[];
+extern const int settings_param_count;
+
+int settings_param_get(const settings_t *s, int index);
+// Imposta il parametro se il valore è ammesso; false se rifiutato
+bool settings_param_set(settings_t *s, int index, int value);
+// Indice del parametro con quel nome, -1 se non esiste
+int settings_param_find(const char *key);
+
 #ifdef __cplusplus
 }
 #endif

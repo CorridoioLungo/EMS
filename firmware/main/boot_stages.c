@@ -6,7 +6,7 @@
  *                la simulazione; FAIL dopo BOOT_TIMEOUT_MEASURE_MS
  *   M (Wi-Fi)  : OK quando la scheda ha un indirizzo IP; FAIL dopo BOOT_TIMEOUT_WIFI_MS
  *   S (MQTT)   : OK quando il client MQTT e' connesso al broker, oppure subito se
- *                MQTT non e' configurato (MQTT_BROKER_URI vuoto); FAIL se il Wi-Fi
+ *                MQTT non e' configurato (nessun broker); FAIL se il Wi-Fi
  *                e' fallito o dopo BOOT_TIMEOUT_MQTT_MS dalla connessione Wi-Fi
  *
  * Non modifica nulla: legge solo funzioni gia' pubbliche (meter_get,
@@ -45,7 +45,7 @@ static void boot_stages_task(void *arg)
     const int64_t t0 = esp_timer_get_time() / 1000;
     int64_t wifi_ok_at = -1;
     boot_stage_t s[3] = { BOOT_STAGE_PENDING, BOOT_STAGE_PENDING, BOOT_STAGE_PENDING };
-    const bool mqtt_configured = MQTT_BROKER_URI[0] != '\0';
+    const bool mqtt_configured = mqtt_manager_configured();
 
     while (s[0] == BOOT_STAGE_PENDING || s[1] == BOOT_STAGE_PENDING || s[2] == BOOT_STAGE_PENDING) {
         const int64_t now = esp_timer_get_time() / 1000 - t0;

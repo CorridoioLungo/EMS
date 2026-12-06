@@ -76,4 +76,8 @@ prese (1200, 0, 450 e 250 W).
 
 ## MQTT e Home Assistant
 
-Facoltativi, vedi [FIRMWARE.md](FIRMWARE.md#mqtt-e-home-assistant-facoltativi).
+Facoltativi. Nel riquadro *MQTT / Home Assistant* inserisci l'indirizzo del broker (es.
+`mqtt://192.168.1.10`), utente e password e premi *Salva e collega*: il riquadro mostra se la scheda è
+collegata, e in Home Assistant compare un dispositivo con misure, prese (modalità, stato, potenza
+misurata, rimisura) e parametri. Dettagli in
+[FIRMWARE.md](FIRMWARE.md#mqtt-e-home-assistant-facoltativi).

@@ -18,6 +18,7 @@
 #include "config.h"
 #include "controller.h"
 #include "meter.h"
+#include "mqtt_manager.h"
 #include "relay.h"
 #include "settings.h"
 #include "wifi.h"
@@ -61,18 +62,23 @@ static const char INDEX_HTML[] =
 "<button onclick=saveSim()>Applica</button></div>"
 "<div class=card><h2>Parametri</h2><div id=params></div>"
 "<button onclick=saveParams()>Salva</button><button onclick=resetParams()>Ripristina default</button></div>"
+"<div class=card><h2>MQTT / Home Assistant</h2>"
+"<div>Stato: <span id=mq_st>-</span> &middot; dispositivo <code id=mq_id></code></div>"
+"<label>Broker <input type=text id=mq_uri style='width:220px' placeholder='mqtt://192.168.1.10'></label>"
+"<label>Utente <input type=text id=mq_user></label>"
+"<label>Password <input type=password id=mq_pass style='width:140px'></label>"
+"<label style='font-size:13px'><input type=checkbox id=mq_nopass> nessuna password</label><br>"
+"<button onclick=saveMqtt()>Salva e collega</button>"
+"<p style='font-size:13px;color:#666'>Broker vuoto = MQTT spento. Con Home Assistant: componente aggiuntivo "
+"Mosquitto, poi qui mqtt://&lt;indirizzo di Home Assistant&gt; con un utente di Home Assistant. "
+"Il dispositivo compare da solo in Impostazioni &rarr; Dispositivi.</p></div>"
 "<div class=card><h2>Misuratori SDM120M</h2><div id=meters></div>"
 "<p style='font-size:13px'>Cambio ID Modbus (con un solo misuratore collegato): da "
 "<input type=number id=id_from value=1 min=1 max=247> a <input type=number id=id_to value=2 min=1 max=247> "
 "<button onclick=changeId()>Cambia</button></p></div>"
 "<script>"
-"const N=6,P=[['margin_w','Margine accensione','W'],['on_delay_s','Ritardo accensione','s'],"
-"['off_import_w','Soglia prelievo spegnimento','W'],['off_delay_s','Ritardo spegnimento','s'],"
-"['min_on_s','Minimo acceso','s'],['min_off_s','Minimo spento','s'],"
-"['shed_w','Distacco immediato oltre','W'],['idle_retry_s','Riprova presa che non assorbe dopo','s'],"
-"['probe_min_w','Surplus minimo per provare una presa nuova','W'],"
-"['grid_sign','Verso misuratore rete (1/-1)',''],['pv_sign','Verso misuratore FV (1/-1)','']];"
-"let first=true;const $=id=>document.getElementById(id);"
+"const N=6;let P=[],first=true;"
+"const $=id=>document.getElementById(id);"
 "const esc=t=>String(t).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));"
 "function w(v){return v==null?'-':Math.round(v)+' W'}"
 "function post(u,b){return fetch(u,{method:'POST',body:new URLSearchParams(b)}).then(r=>r.text())}"
@@ -84,6 +90,8 @@ static const char INDEX_HTML[] =
 "for(let i=1;i<=N;i++){b['w'+i]=$('sw'+i).value;b['i'+i]=$('si'+i).checked?1:0}post('/api/sim',b).then(()=>{first=true;load()})}"
 "function saveParams(){let b={};P.forEach(p=>b[p[0]]=$('p_'+p[0]).value);post('/api/settings',b).then(()=>{first=true;load()})}"
 "function resetParams(){if(confirm('Ripristinare i parametri di default?'))post('/api/settings/reset',{}).then(()=>{first=true;load()})}"
+"function saveMqtt(){let b={uri:$('mq_uri').value.trim(),user:$('mq_user').value};if($('mq_pass').value)b.pass=$('mq_pass').value;"
+"if($('mq_nopass').checked)b.pass='';post('/api/mqtt',b).then(t=>{$('mq_pass').value='';$('mq_nopass').checked=false;alert(t);first=true;load()})}"
 "function changeId(){post('/api/meter_id',{from:$('id_from').value,to:$('id_to').value}).then(t=>alert(t))}"
 "function stato(l){if(!l.enabled)return '<span class=off>non usata</span>';"
 "if(l.probing)return '<span class=prb>PROVA</span>';if(l.on)return '<span class=on>ACCESA</span>'+(l.learn?' (misura)':'');"
@@ -103,7 +111,10 @@ static const char INDEX_HTML[] =
 "$('log').innerHTML=c.log.map(e=>'<tr><td>'+Math.floor(e.t/60)+':'+String(e.t%60).padStart(2,'0')+'</td><td>'+esc(e.m)+'</td></tr>').join('');"
 "$('meters').innerHTML='Rete (ID 1): '+(s.meter.grid_ok?'OK':'non risponde')+' &middot; FV (ID 2): '+(s.meter.pv_ok?'OK':'non risponde')+"
 "'<br>Tensione '+s.meter.v.toFixed(1)+' V &middot; Importata '+s.meter.imp_kwh.toFixed(2)+' kWh &middot; Esportata '+s.meter.exp_kwh.toFixed(2)+' kWh &middot; FV '+s.meter.pv_kwh.toFixed(2)+' kWh';"
-"if(first){first=false;const p=s.settings;"
+"const q=s.mqtt;$('mq_st').innerHTML=!q.uri?'<span class=off>spento (nessun broker)</span>':q.connected?'<span class=on>collegato</span>':"
+"'<span class=imp>non collegato</span>'+(q.error?' ('+esc(q.error)+')':'');$('mq_id').textContent=q.id;"
+"if(first){first=false;const p=s.settings;P=s.params;"
+"$('mq_uri').value=q.uri;$('mq_user').value=q.user;$('mq_pass').placeholder=q.has_pass?'(invariata)':'';"
 "$('params').innerHTML=P.map(x=>'<label>'+x[1]+' <input type=number id=p_'+x[0]+' value='+p[x[0]]+'> '+x[2]+'</label>').join('<br>');"
 "$('cfg').innerHTML=c.loads.map((l,i)=>'<tr><td>'+(i+1)+'</td><td><input type=checkbox id=e'+(i+1)+(l.enabled?' checked':'')+'></td>'+"
 "'<td><input type=text maxlength=19 id=n'+(i+1)+' value=\"'+esc(l.name)+'\"></td><td><input type=number min=1 max=6 id=p'+(i+1)+' value='+l.priority+'></td></tr>').join('');"
@@ -413,11 +424,22 @@ static esp_err_t state_handler(httpd_req_t *req)
     for (int i = 0; i < c->log_count; i++) {
         OUT("%s{\"t\":%lld,\"m\":\"%s\"}", i ? "," : "", (long long)c->log[i].t_s, c->log[i].msg);
     }
-    OUT("]},\"settings\":{\"margin_w\":%d,\"on_delay_s\":%d,\"off_import_w\":%d,\"off_delay_s\":%d,"
-        "\"min_on_s\":%d,\"min_off_s\":%d,\"shed_w\":%d,\"idle_retry_s\":%d,\"probe_min_w\":%d,"
-        "\"grid_sign\":%d,\"pv_sign\":%d,\"sim\":%s},",
-        s.margin_w, s.on_delay_s, s.off_import_w, s.off_delay_s, s.min_on_s, s.min_off_s, s.shed_w,
-        s.idle_retry_s, s.probe_min_w, s.grid_sign, s.pv_sign, s.sim_enabled ? "true" : "false");
+    OUT("]},\"settings\":{");
+    for (int i = 0; i < settings_param_count; i++) {
+        OUT("\"%s\":%d,", settings_params[i].key, settings_param_get(&s, i));
+    }
+    OUT("\"sim\":%s},\"params\":[", s.sim_enabled ? "true" : "false");
+    for (int i = 0; i < settings_param_count; i++) {
+        const settings_param_t *p = &settings_params[i];
+        OUT("%s[\"%s\",\"%s\",\"%s\"]", i ? "," : "", p->key, p->name, p->unit);
+    }
+    mqtt_info_t mq;
+    mqtt_manager_get_info(&mq);
+    char uri[200], user[100];
+    json_str(uri, sizeof(uri), mq.uri);
+    json_str(user, sizeof(user), mq.user);
+    OUT("],\"mqtt\":{\"uri\":%s,\"user\":%s,\"has_pass\":%s,\"connected\":%s,\"id\":\"%s\",\"error\":\"%s\"},",
+        uri, user, mq.has_pass ? "true" : "false", mq.connected ? "true" : "false", mq.device_id, mq.error);
     OUT("\"sim\":{\"pv\":%d,\"house\":%d,\"w\":[", sim.pv_w, sim.house_w);
     for (int i = 0; i < LOAD_COUNT; i++) OUT("%s%d", i ? "," : "", sim.load_w[i]);
     OUT("],\"idle\":[");
@@ -486,17 +508,9 @@ static esp_err_t settings_handler(httpd_req_t *req)
     settings_t s;
     settings_get(&s);
     int v;
-    if (param_int(body, "margin_w", &v) && v >= 0) s.margin_w = v;
-    if (param_int(body, "on_delay_s", &v) && v >= 1) s.on_delay_s = v;
-    if (param_int(body, "off_import_w", &v) && v >= 0) s.off_import_w = v;
-    if (param_int(body, "off_delay_s", &v) && v >= 1) s.off_delay_s = v;
-    if (param_int(body, "min_on_s", &v) && v >= 0) s.min_on_s = v;
-    if (param_int(body, "min_off_s", &v) && v >= 0) s.min_off_s = v;
-    if (param_int(body, "shed_w", &v) && v >= 500) s.shed_w = v;
-    if (param_int(body, "idle_retry_s", &v) && v >= 60) s.idle_retry_s = v;
-    if (param_int(body, "probe_min_w", &v) && v >= 0) s.probe_min_w = v;
-    if (param_int(body, "grid_sign", &v) && (v == 1 || v == -1)) s.grid_sign = v;
-    if (param_int(body, "pv_sign", &v) && (v == 1 || v == -1)) s.pv_sign = v;
+    for (int i = 0; i < settings_param_count; i++) {   // limiti nella tabella di settings.c
+        if (param_int(body, settings_params[i].key, &v)) settings_param_set(&s, i, v);
+    }
     settings_set(&s);
     return httpd_resp_sendstr(req, "OK");
 }
@@ -539,6 +553,23 @@ static esp_err_t sim_handler(httpd_req_t *req)
     return httpd_resp_sendstr(req, "OK");
 }
 
+// Broker MQTT: uri vuoto = MQTT spento; pass assente = password invariata
+static esp_err_t mqtt_set_handler(httpd_req_t *req)
+{
+    char body[512], uri[128], user[64], pass[64];
+    if (read_body(req, body, sizeof(body)) < 0) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "body");
+    if (!param_str(body, "uri", uri, sizeof(uri))) uri[0] = 0;
+    if (!param_str(body, "user", user, sizeof(user))) user[0] = 0;
+    bool keep_pass = !param_str(body, "pass", pass, sizeof(pass));
+    if (uri[0] && strncmp(uri, "mqtt://", 7) != 0 && strncmp(uri, "mqtts://", 8) != 0) {
+        return httpd_resp_sendstr(req, "Il broker deve iniziare con mqtt:// (es. mqtt://192.168.1.10)");
+    }
+    if (mqtt_manager_set_config(uri, user, keep_pass ? NULL : pass) != ESP_OK) {
+        return httpd_resp_sendstr(req, "Impostazioni MQTT non salvate");
+    }
+    return httpd_resp_sendstr(req, uri[0] ? "Salvato: mi collego al broker" : "MQTT spento");
+}
+
 static esp_err_t meter_id_handler(httpd_req_t *req)
 {
     char body[64];
@@ -571,6 +602,7 @@ esp_err_t webserver_start(void)
         { .uri = "/api/settings/reset", .method = HTTP_POST, .handler = settings_reset_handler },
         { .uri = "/api/sim",            .method = HTTP_POST, .handler = sim_handler },
         { .uri = "/api/meter_id",       .method = HTTP_POST, .handler = meter_id_handler },
+        { .uri = "/api/mqtt",           .method = HTTP_POST, .handler = mqtt_set_handler },
         { .uri = "/wifi",               .method = HTTP_GET,  .handler = wifi_page_handler },
         { .uri = "/api/wifi/status",    .method = HTTP_GET,  .handler = wifi_status_handler },
         { .uri = "/api/wifi/scan",      .method = HTTP_GET,  .handler = wifi_scan_handler },

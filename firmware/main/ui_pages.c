@@ -996,7 +996,7 @@ static void collect(ui_data_t *d)
         if (w.sta_connected) snprintf(d->ip, sizeof d->ip, "%s", w.ip);
     }
 
-    d->mqtt_configured = MQTT_BROKER_URI[0] != '\0';
+    d->mqtt_configured = mqtt_manager_configured();
     d->mqtt_ok = mqtt_manager_connected();
     d->uptime_s = (uint32_t)(esp_timer_get_time() / 1000000);
 }

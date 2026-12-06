@@ -40,7 +40,7 @@ server, the DNS of the WiFi setup and MQTT need more than the default 10).
 
 | File | What it does |
 |---|---|
-| `main.c` | boot order: settings, relays, display + boot animation, meters, controller, WiFi, MQTT, web server, pages; then publishes MQTT values every 5 s |
+| `main.c` | boot order: settings, relays, display + boot animation, meters, controller, WiFi, MQTT, web server, pages; then calls the MQTT publisher once a second |
 | `config.h` | pins, I2C addresses, relay count, Modbus IDs |
 | `settings.c` | persistent parameters and outlet configuration in NVS |
 | `modbus_rtu.c` | minimal Modbus RTU master on RS485 (UART2, IO27/IO14) |
@@ -53,7 +53,7 @@ server, the DNS of the WiFi setup and MQTT need more than the default 10).
 | `ui_pages.c` | rotating pages, action views and setup screen |
 | `wifi.c` | home network in NVS, board network `EMS-xxxx` for the setup, DNS for the captive page, USER button |
 | `webserver.c` | web pages and JSON API |
-| `mqtt_manager.c` | MQTT client, only if `MQTT_BROKER_URI` is not empty |
+| `mqtt_manager.c` | MQTT client and Home Assistant discovery; broker set from the web page |
 
 The drawing code of `boot_anim.c` and `ui_pages.c` is plain C with no ESP-IDF dependency (the
 FreeRTOS parts are under `#ifdef ESP_PLATFORM`), which is how the previews below can run on a PC.
@@ -77,27 +77,59 @@ All on port 80, no authentication: keep the board on a trusted network.
 | GET | `/api/wifi/status` | WiFi and setup state |
 | GET | `/api/wifi/scan` | visible networks |
 | POST | `/api/wifi` | save the home network (`ssid`, `pass`) and connect |
+| POST | `/api/mqtt` | save the broker (`uri`, `user`, `pass`; without `pass` the password is kept) |
 
 ## MQTT and Home Assistant (optional)
 
-The control works on its own, without MQTT. MQTT is turned on by setting `MQTT_BROKER_URI` in
-`main/secrets.h` (e.g. `mqtt://192.168.1.10`); if it is empty, MQTT stays off.
+The control works on its own, without MQTT. To connect it to Home Assistant you need an MQTT broker
+(e.g. the *Mosquitto broker* add-on) and the MQTT integration in Home Assistant.
 
-Topics published every 5 s (base `ems/<device_id>/`, default `kc868_a6_001`):
+**Setting the broker.** On the web page, card *MQTT / Home Assistant*: address
+(`mqtt://192.168.1.10`, or `mqtts://` for TLS), user and password, then *Salva e collega*. The board
+connects at once and shows *collegato* (*connected*) or the error (*broker non raggiungibile*:
+unreachable; *utente o password rifiutati*: wrong user or password). An empty address turns MQTT
+off. The values are saved in the board; `MQTT_BROKER_URI`, `MQTT_USERNAME` and `MQTT_PASSWORD` in
+`main/secrets.h` are only used until a broker is saved from the page. The password never leaves
+the board: the page only shows whether one is set.
 
-| Topic | Unit |
-|---|---|
-| `sensor/grid_power` | W (positive import, negative export) |
-| `sensor/pv_power` | W |
-| `sensor/house_power` | W |
-| `sensor/voltage` | V |
-| `sensor/grid_import_kwh`, `sensor/grid_export_kwh`, `sensor/pv_kwh` | kWh |
-| `relay/<n>/state` | ON / OFF |
-| `status` | online / offline (last will) |
+**What appears in Home Assistant.** With the broker connected the board publishes the discovery
+messages (`homeassistant/<type>/<id>/<object>/config`, retained) and a device *EMS KC868-A6*
+appears by itself, with a link to the web page:
 
-At start-up the discovery messages (`homeassistant/...`) are published, so the sensors appear in
-Home Assistant by themselves. Relays 1–6 all belong to the outlet control and ignore MQTT
-commands: modes are changed from the web page.
+| Entity | Type | Notes |
+|---|---|---|
+| Potenza rete, Potenza FV, Consumo casa | sensor, W | grid positive = import |
+| Tensione rete | sensor, V | |
+| Energia prelevata, Energia immessa, Energia prodotta | sensor, kWh | `total_increasing`: usable in the Energy dashboard |
+| Stato, Ultimo evento | sensor | text of the control state and of the last event |
+| Distacco, Problema misure | binary_sensor | load shedding in progress; meters not read |
+| *&lt;outlet&gt;* modalità | select | AUTO / OFF / ON, changes the outlet mode |
+| *&lt;outlet&gt;* | binary_sensor | relay closed |
+| *&lt;outlet&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta |
+| *&lt;outlet&gt;* potenza misurata | sensor, W | 0 until measured |
+| *&lt;outlet&gt;* rimisura | button | forgets the measured power |
+| the 9 control parameters | number | in the *configuration* section; same limits as the web page |
+
+Only the outlets in use appear, with their name; enabling, disabling or renaming an outlet updates
+Home Assistant. The direction of the meters (`grid_sign`, `pv_sign`) is changed only from the web
+page.
+
+**Topics** (base `ems/<id>/`, where `<id>` is `ems_` followed by the last 6 hex digits of the
+board's MAC, shown on the web page):
+
+| Topic | Direction | Content |
+|---|---|---|
+| `status` | board → | `online` / `offline` (last will, retained) |
+| `sensor/<name>` | board → | number, every 5 s: `grid_power`, `pv_power`, `house_power`, `voltage`, `grid_import_kwh`, `grid_export_kwh`, `pv_kwh` |
+| `ctrl` | board → | JSON `{"status","event","shedding","measure"}`, when it changes |
+| `load/<n>` | board → | JSON `{"mode","on","state","power"}` for outlet n (1–6), when it changes |
+| `params` | board → | JSON with all parameters, when it changes |
+| `load/<n>/mode/set` | → board | `AUTO`, `OFF` or `ON` |
+| `load/<n>/forget` | → board | any payload: measure the outlet again |
+| `param/<key>/set` | → board | new value (e.g. `param/margin_w/set` → `250`); out-of-range values are ignored |
+
+Values are published only when valid: without the grid meter there are no grid values, without
+the PV meter no PV values. Everything is also republished every 5 minutes and at each reconnection.
 
 ## OLED previews on a PC
 

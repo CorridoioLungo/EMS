@@ -5,6 +5,18 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### Home Assistant over MQTT
+- The broker is set from the web page (card *MQTT / Home Assistant*) and saved in the board;
+  `secrets.h` is only the initial value. The card shows the connection state and the last error.
+- Home Assistant discovery for the whole board: measurements (energy sensors usable in the Energy
+  dashboard), control state, last event, load shedding, meter problems, and for every outlet in
+  use its mode (selectable), relay, state, measured power and a re-measure button. The control
+  parameters are editable numbers. Outlets enabled, disabled or renamed update Home Assistant.
+- Topic base is now `ems/ems_<last 6 hex digits of the MAC>` instead of a fixed id, so two boards
+  do not clash.
+- Control parameters (names, units, limits) now come from one table used by both the web page and
+  MQTT.
+
 ### Measurement interrupted on external import
 - While an outlet is being measured, import that does not come from that outlet (sun gone,
   another appliance) above `off_import_w` for `off_delay_s` now stops the measurement and switches

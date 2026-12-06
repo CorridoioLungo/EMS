@@ -59,42 +59,11 @@ static void i2c_scan(void)
     ESP_LOGI(TAG, "Scan I2C:%s", len ? found : " nessun dispositivo");
 }
 
-static void publish_value(const char *name, const char *fmt, float value)
+// MQTT / Home Assistant: una pubblicazione al secondo (il display lo gestisce ui_pages)
+static void mqtt_task(void *arg)
 {
-    if (isnan(value)) return;
-    char topic[96];
-    char payload[24];
-    snprintf(topic, sizeof(topic), "ems/%s/sensor/%s", DEVICE_ID, name);
-    snprintf(payload, sizeof(payload), fmt, value);
-    mqtt_manager_publish(topic, payload, true);
-}
-
-// Pubblica su MQTT (il display lo gestisce ui_pages)
-static void ui_task(void *arg)
-{
-    uint32_t cycle = 0;
     while (1) {
-        meter_data_t m;
-        controller_status_t c;
-        meter_get(&m);
-        controller_get(&c);
-
-        if (mqtt_manager_connected() && (cycle % 5) == 0) {
-            if (c.measure_ok) {
-                publish_value("grid_power", "%.0f", m.grid_w);
-                publish_value("house_power", "%.0f", m.house_w);
-                publish_value("voltage", "%.1f", m.voltage);
-                publish_value("grid_import_kwh", "%.3f", m.grid_import_kwh);
-                publish_value("grid_export_kwh", "%.3f", m.grid_export_kwh);
-            }
-            if (m.pv_ok) {
-                publish_value("pv_power", "%.0f", m.pv_w);
-                publish_value("pv_kwh", "%.3f", m.pv_kwh);
-            }
-            mqtt_manager_publish_relay_states();
-        }
-
-        cycle++;
+        mqtt_manager_tick();
         vTaskDelay(pdMS_TO_TICKS(1000));
     }
 }
@@ -115,10 +84,10 @@ void app_main(void)
     controller_start();
 
     wifi_init_sta(WIFI_SSID, WIFI_PASS);
-    mqtt_manager_init(MQTT_BROKER_URI);
+    mqtt_manager_init(MQTT_BROKER_URI, MQTT_USERNAME, MQTT_PASSWORD);
     webserver_start();
     boot_stages_start();    // segue misure / Wi-Fi / MQTT e accende le lettere
 
-    xTaskCreate(ui_task, "ui", 4096, NULL, 3, NULL);
+    xTaskCreate(mqtt_task, "mqtt_pub", 6144, NULL, 3, NULL);
     ui_pages_start();       // schermate a rotazione sul display
 }

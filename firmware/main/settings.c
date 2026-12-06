@@ -4,6 +4,7 @@
  */
 
 #include "settings.h"
+#include <stddef.h>
 #include <stdio.h>
 #include <string.h>
 #include "esp_log.h"
@@ -122,6 +123,54 @@ esp_err_t settings_reset(void)
     // che azzera anche le potenze misurate in simulazione
     s.sim_enabled = sim;
     return settings_set(&s);
+}
+
+// ---------------------------------------------------------------------------
+// Parametri: una tabella sola per pagina web e MQTT (nome, unità, limiti)
+// ---------------------------------------------------------------------------
+#define P(field) offsetof(settings_t, field)
+static const size_t param_offset[] = {
+    P(margin_w), P(on_delay_s), P(off_import_w), P(off_delay_s), P(min_on_s), P(min_off_s),
+    P(shed_w), P(idle_retry_s), P(probe_min_w), P(grid_sign), P(pv_sign),
+};
+#undef P
+
+const settings_param_t settings_params[] = {
+    { "margin_w",     "Margine accensione",                         "W", 0,   5000,  false },
+    { "on_delay_s",   "Ritardo accensione",                         "s", 1,   3600,  false },
+    { "off_import_w", "Soglia prelievo spegnimento",                "W", 0,   5000,  false },
+    { "off_delay_s",  "Ritardo spegnimento",                        "s", 1,   3600,  false },
+    { "min_on_s",     "Minimo acceso",                              "s", 0,   7200,  false },
+    { "min_off_s",    "Minimo spento",                              "s", 0,   7200,  false },
+    { "shed_w",       "Distacco immediato oltre",                   "W", 500, 20000, false },
+    { "idle_retry_s", "Riprova presa che non assorbe dopo",         "s", 60,  86400, false },
+    { "probe_min_w",  "Surplus minimo per provare una presa nuova", "W", 0,   5000,  false },
+    { "grid_sign",    "Verso misuratore rete (1/-1)",               "",  -1,  1,     true },
+    { "pv_sign",      "Verso misuratore FV (1/-1)",                 "",  -1,  1,     true },
+};
+const int settings_param_count = sizeof(settings_params) / sizeof(settings_params[0]);
+_Static_assert(sizeof(param_offset) / sizeof(param_offset[0]) ==
+               sizeof(settings_params) / sizeof(settings_params[0]), "tabelle dei parametri diverse");
+
+int settings_param_get(const settings_t *s, int index)
+{
+    return *(const int *)((const char *)s + param_offset[index]);
+}
+
+bool settings_param_set(settings_t *s, int index, int value)
+{
+    const settings_param_t *p = &settings_params[index];
+    if (p->sign ? (value != 1 && value != -1) : (value < p->min || value > p->max)) return false;
+    *(int *)((char *)s + param_offset[index]) = value;
+    return true;
+}
+
+int settings_param_find(const char *key)
+{
+    for (int i = 0; i < settings_param_count; i++) {
+        if (strcmp(settings_params[i].key, key) == 0) return i;
+    }
+    return -1;
 }
 
 esp_err_t settings_forget_all_power(void)
