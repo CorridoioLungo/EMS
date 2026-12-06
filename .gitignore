@@ -1,0 +1,6 @@
+.venv/
+*.lnk
+firmware/backup/
+
+# Archivio personale (schede tecniche di terzi, appunti, vecchi PDF): non pubblicato
+Documenti/

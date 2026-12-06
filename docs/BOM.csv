@@ -1,0 +1,11 @@
+Part,Qty,Choice,Notes,Indicative price (each)
+Kincony KC868-A6,1,KC868-A6,"ESP32, 6 relays, RS485",-
+OLED display,1,SSD1306 128x64 I2C 0x3C,often sold with the A6,3-8 EUR
+Energy meter,2,Eastron SDM120M (SDM120-Modbus),"Modbus ID 1 = grid, ID 2 = PV; 0.25-5(45) A; 1 DIN module",35-55 EUR
+Modular contactor 2P 25A 230V coil,1 per big load,ABB ESB25-20N-06 / Finder 22.32 / Hager ESC225,coil driven by an A6 relay (NO),20-40 EUR
+12V DIN power supply,1,Mean Well HDR-15-12,feeds the A6,12-20 EUR
+Breaker 1P+N 2A C,1,any brand,protects the A6 supply and the SDM120M voltage circuits,10-20 EUR
+Breaker 1P+N 10-16A C,1 per load,any brand,load lines (usually already present),-
+RS485 cable,a few m,LiYCY 2x2x0.5 or Cat5/6,A/B bus,1-2 EUR/m
+Resistor 120 ohm,1-2,1/4 W,bus termination (optional on short runs),<1 EUR
+Sundries,-,"ferrules, terminals, labels, surge protector",,10-30 EUR

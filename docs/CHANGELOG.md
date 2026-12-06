@@ -1,0 +1,53 @@
+# Changelog
+
+Everything from December 2026 on was written by Claude (Anthropic) through Claude Code and tested
+on the real board by the maintainer.
+
+## December 2026
+
+### Public release
+- Repository prepared for publication: README and documentation in English and Italian
+  (`docs/en`, `docs/it`), screenshots and OLED animations in `docs/images`, OLED preview tools in
+  `tools/oled_preview`, a description comment at the top of every source file.
+- Removed duplicates and personal details (house layout, network names); third-party datasheets
+  are no longer in the repository.
+- lwIP sockets raised from 10 to 16, to leave headroom for the web server, the setup DNS and MQTT
+  together.
+
+### WiFi setup from the phone
+- On first boot (or holding USER for 5 s, or after 3 min without the home network) the board opens
+  its own `EMS-xxxx` network, shows name and password on the display and serves a setup page that
+  opens by itself (captive DNS). The home network is saved in NVS; `secrets.h` becomes optional.
+- WiFi timeout of the boot animation raised to 30 s (some routers take 20–25 s).
+
+### Display
+- Boot animation: the "EMS" battery fills one letter per real boot stage (measurements, WiFi, MQTT).
+- Rotating pages (flows, outlets, one page per outlet, device) and live views of the controller's
+  actions (switching on, measuring, switching off, cancelled, shedding, swap).
+- Only the changed columns are sent over I2C, so the relays on the same 100 kHz bus are never
+  delayed.
+
+### Control
+- Priority swap: if a more important outlet fits only by switching off less important ones, they
+  are switched off and it comes on 10 s later. At the end of a probe with import, less important
+  outlets are switched off first.
+- Fixed: the baseline for measuring an outlet included loads switched off a few seconds earlier, so
+  an outlet switched on right after another one went off was measured as "draws nothing".
+- From 2 water heaters to 6 outlets with priority, name and mode each. The power of each load is
+  no longer set by hand: the board tries the outlets, measures them, and retries those that draw
+  nothing.
+- Control logic: surplus, import, shedding at 2900 W, learned power; simulation mode; new web page
+  with status, AUTO/OFF/ON, parameters and Modbus ID change.
+
+### Measurement
+- New measurement architecture: 2 × Eastron SDM120M (grid and PV) on RS485/Modbus RTU, replacing
+  SCT-013 clamps + ZMPT101B + ADS1115, which could not tell import from export.
+
+### Board bring-up
+- Builds with ESP-IDF v6.1.1 and runs on the KC868-A6: I2C (IO4/IO15), relays via PCF8574, SSD1306
+  OLED, WiFi with reconnection, web page. MQTT made optional (off without a broker).
+
+## January 2026
+
+- First project skeleton: BOM, schematic, ESP-IDF scaffold with an ADS1115 driver, MQTT stub, web
+  page. Entirely replaced by the work above (the MQTT part was only a stub).

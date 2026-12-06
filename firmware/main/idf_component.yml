@@ -1,0 +1,4 @@
+dependencies:
+  idf: ">=6.0"
+  # Da ESP-IDF 6.0 esp-mqtt non è più incluso: si scarica dal Component Registry
+  espressif/mqtt: "*"

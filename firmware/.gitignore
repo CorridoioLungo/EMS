@@ -1,0 +1,9 @@
+build/
+.idf/
+*.o
+*.elf
+*.bin
+.env
+.venv/
+main/secrets.h
+managed_components/
