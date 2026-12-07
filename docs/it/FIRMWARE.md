@@ -198,9 +198,9 @@ Usa l'orologio DS1307 della scheda, con o senza la sua pila CR1220, e l'ora pres
   stesso, con la NVS.
 
 Dove si vede: pagina **BLACKOUT** sul display (solo se c'è almeno un blackout), sezione
-*Blackout* nella pagina web, sensori in Home Assistant. Il modulo è stato scritto a parte e la sua
-logica è provata sul PC; sulla scheda sono stati verificati il DS1307 (0x68), l'ora da internet e
-la registrazione dei reset. Un vero blackout di qualche minuto non è ancora stato provato.
+*Blackout* nella pagina web, sensori in Home Assistant. Il modulo è stato scritto a parte; la logica e
+una simulazione di molti avvii sono provate sul PC ([`tools/power_log_test`](../../tools/power_log_test)).
+Provati sulla scheda: DS1307 (0x68), ora da internet, reset e un vero blackout di qualche minuto.
 
 ## Anteprime dell'OLED sul PC
 

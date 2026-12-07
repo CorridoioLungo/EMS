@@ -138,6 +138,7 @@ docs/it, docs/en     documentazione in italiano e in inglese
 docs/images          screenshot e animazioni del display
 tools/oled_preview   disegna le schermate dell'OLED sul PC (stesso codice C del firmware)
 tools/field_log.py   registra la scheda in CSV durante la prova sul campo
+tools/power_log_test test dello storico dei blackout sul PC
 ```
 
 ## ⚠️ Sicurezza

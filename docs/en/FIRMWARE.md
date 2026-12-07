@@ -197,10 +197,9 @@ internet (SNTP, `pool.ntp.org`).
   using NVS.
 
 Where it shows: page **BLACKOUT** on the display (only if there is at least one outage), section
-*Blackout* on the web page, sensors in Home Assistant. The module was written separately and its
-pure logic is tested on a PC; on the board the DS1307 (0x68) and the internet time have been
-checked, and outages from resets are recorded correctly. A real outage without power for minutes
-has not been tested yet.
+*Blackout* on the web page, sensors in Home Assistant. The module was written separately; its logic and
+a simulation of many boots are tested on a PC ([`tools/power_log_test`](../../tools/power_log_test)).
+Tested on the board: DS1307 (0x68), internet time, resets, and a real outage of a few minutes.
 
 ## OLED previews on a PC
 
