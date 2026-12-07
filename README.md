@@ -59,6 +59,9 @@ simulation mode; the network names on them are made up.
 - **OLED display** with a boot animation tied to the real boot stages, rotating pages and live
   action views.
 - **MQTT / Home Assistant** (optional) with auto-discovery.
+- **Power outage history**: when the power went off and came back, on display, web page and
+  Home Assistant.
+- **Display on/off** from the web page or Home Assistant.
 
 ## How it decides
 

@@ -19,6 +19,8 @@ This guide uses the labels of the Italian firmware and translates them; the Engl
 | **Configura prese** | which outlets are used (*Usata*), names and priorities (1 = most important). **Salva prese** saves |
 | **Simulazione** | bench testing without meters (below) |
 | **Parametri** | the parameters in the table below. **Salva** saves, **Ripristina default** restores the defaults |
+| **Display** | **Acceso / Spento** (*on / off*) turns the display on or off; the choice is saved. During WiFi setup the display turns on anyway, because it shows the password of the board's network |
+| **Blackout** | power outages: start, end, duration, and the state of the clock (*pila OK*: coin cell OK, *senza pila*: without coin cell). **Cancella storico** clears it. Details in [FIRMWARE.md](FIRMWARE.md#power-outage-history) |
 | **Misuratori SDM120M** | state of the two meters, voltage, energy counters, and *Cambio ID Modbus* to change a meter's ID |
 | **Rete WiFi** (link at the top) | change the home network ([INSTALLATION.md](INSTALLATION.md)) |
 

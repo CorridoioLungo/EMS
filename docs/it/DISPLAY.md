@@ -49,6 +49,7 @@ sulla pagina attuale.
 | **Flussi** | Icone fotovoltaico, rete e casa in cerchi, collegate da linee. Una linea tratteggiata è ferma; una linea piena con "pacchetti" che scorrono indica il verso del flusso. Sotto ogni icona la potenza arrotondata al centinaio di W. L'anello è doppio quando il nodo partecipa a un flusso. `SIM` in alto a sinistra se la simulazione è attiva. L'immissione è mostrata con il `+` (guadagno), il prelievo con il `-` (`UI_GRID_SHOW_GAIN` in `ui_pages.h`) | 8 s |
 | **Prese** | 6 quadrati arrotondati con il numero. Pieno = accesa (sotto la potenza misurata). Vuoto = spenta (`OFF`), oppure `NA` se non assorbe. Lampeggiante = `PROVA` (sta misurando). Bordo a puntini = presa non usata | 5 s |
 | **Presa n** | Una pagina per ogni presa usata: nome, potenza appresa, pastiglia ON/OFF/PROVA/NA, da quanto è accesa o spenta, priorità e modalità, ultima variazione misurata (o "Riprovo tra…" se non assorbe) | 4 s ciascuna |
+| **BLACKOUT** | solo se c'è almeno un blackout: gli ultimi 4 ("07/12 01:04  2h10m": inizio e durata; "?? fino …" se l'inizio è sconosciuto) e in fondo lo stato dell'orologio | 5 s |
 | **Dispositivo** | IP, rete WiFi e segnale, da quanto è acceso, stato di misure e MQTT, e in fondo "Tutto OK" o "Controlla: …" | 5 s |
 
 <img src="../images/oled_variants.png" width="520" alt="Flussi con immissione, con prelievo serale, di notte; pagina dispositivo senza WiFi">

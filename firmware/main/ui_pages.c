@@ -7,6 +7,7 @@
 
 #include "ui_pages.h"
 #include "lang.h"
+#include "power_log.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -820,9 +821,43 @@ static bool action_update_and_draw(ui_pages_t *ui, const ui_data_t *d, uint8_t *
 }
 
 /* ------------------------------------------------------------------ */
+/* E. Blackout (power_log)                                            */
+/* ------------------------------------------------------------------ */
+static void page_power(uint8_t *fb, const ui_data_t *d)
+{
+    char s[40], a[16], t[16];
+    fill_rect(fb, 0, 0, UI_W - 1, 10, 1);
+    text(fb, 2, 2, "BLACKOUT", 0);
+    snprintf(s, sizeof s, "%d", d->power_count);
+    text(fb, UI_W - 2 - text_w(s, 1), 2, s, 0);
+
+    int rows = d->power_count < UI_POWER_ROWS ? d->power_count : UI_POWER_ROWS;
+    for (int i = 0; i < rows; i++) {
+        power_event_t ev = { .start = d->power_start[i], .end = d->power_end[i] };
+        if (ev.start) {
+            power_log_fmt_time(ev.start, a, sizeof a);
+            power_log_fmt_duration(power_log_duration(&ev), t, sizeof t, EMS_LANG_EN);
+            snprintf(s, sizeof s, "%s  %s", a, t);
+        } else {
+            power_log_fmt_time(ev.end, a, sizeof a);
+            snprintf(s, sizeof s, TR("?? fino %s", "?? until %s"), a);
+        }
+        text(fb, 2, 13 + i * 9, s, 1);
+    }
+
+    const char *clk =
+        !d->power_time_valid                 ? TR("Ora non valida", "Time not set")
+      : d->power_rtc == POWER_RTC_BATTERY_OK ? TR("Orologio: pila OK", "Clock: battery OK")
+      : d->power_rtc == POWER_RTC_RUNNING    ? TR("Orologio OK", "Clock OK")
+      : d->power_rtc == POWER_RTC_STOPPED    ? TR("Orologio senza pila", "Clock: no battery")
+      :                                        TR("Orologio assente", "No clock");
+    text(fb, 2, 49, clk, 1);
+}
+
+/* ------------------------------------------------------------------ */
 /* Rotazione                                                          */
 /* ------------------------------------------------------------------ */
-enum { P_FLOW = -1, P_LOADS = -2, P_INFO = -3 };   /* >= 0: dettaglio presa i */
+enum { P_FLOW = -1, P_LOADS = -2, P_INFO = -3, P_POWER = -4 };   /* >= 0: dettaglio presa i */
 
 static int page_list(const ui_data_t *d, int *list)
 {
@@ -831,6 +866,7 @@ static int page_list(const ui_data_t *d, int *list)
     list[n++] = P_LOADS;
     for (int i = 0; i < UI_LOADS; i++)
         if (d->load[i].enabled) list[n++] = i;
+    if (d->power_count > 0) list[n++] = P_POWER;
     list[n++] = P_INFO;
     return n;
 }
@@ -838,7 +874,7 @@ static int page_list(const ui_data_t *d, int *list)
 static int page_ms(int p)
 {
     return p == P_FLOW ? UI_PAGE_FLOW_MS : p == P_LOADS ? UI_PAGE_LOADS_MS
-         : p == P_INFO ? UI_PAGE_INFO_MS : UI_PAGE_LOAD_MS;
+         : p == P_INFO ? UI_PAGE_INFO_MS : p == P_POWER ? UI_PAGE_POWER_MS : UI_PAGE_LOAD_MS;
 }
 
 /* Puntini in fondo: trattino sulla pagina attuale */
@@ -862,7 +898,7 @@ void ui_pages_init(ui_pages_t *ui)
 
 void ui_pages_step(ui_pages_t *ui, const ui_data_t *d, uint8_t fb[UI_FB_SIZE])
 {
-    int list[UI_LOADS + 3];
+    int list[UI_LOADS + 4];
     int n = page_list(d, list);
     if (ui->page >= n) { ui->page = 0; ui->page_frames = 0; }
     int p = list[ui->page];
@@ -885,6 +921,7 @@ void ui_pages_step(ui_pages_t *ui, const ui_data_t *d, uint8_t fb[UI_FB_SIZE])
     if (p == P_FLOW)       page_flow(fb, d, ui->frame);
     else if (p == P_LOADS) page_loads(fb, d, ui->frame);
     else if (p == P_INFO)  page_info(fb, d);
+    else if (p == P_POWER) page_power(fb, d);
     else                   page_load(fb, d, p, ui->frame);
     indicator(fb, n, ui->page);
 
@@ -911,6 +948,7 @@ void ui_pages_step(ui_pages_t *ui, const ui_data_t *d, uint8_t fb[UI_FB_SIZE])
 #include "mqtt_manager.h"
 #include "settings.h"
 #include "ssd1306_fb.h"
+#include "nvs.h"
 #include "wifi.h"
 #if __has_include("boot_anim.h")
 #include "boot_anim.h"
@@ -1000,7 +1038,37 @@ static void collect(ui_data_t *d)
     d->mqtt_configured = mqtt_manager_configured();
     d->mqtt_ok = mqtt_manager_connected();
     d->uptime_s = (uint32_t)(esp_timer_get_time() / 1000000);
+
+    power_log_status_t ps;
+    power_event_t pe[UI_POWER_ROWS];
+    power_log_get_status(&ps);
+    int pn = power_log_get(pe, UI_POWER_ROWS);
+    d->power_count = ps.count;
+    d->power_rtc = (int)ps.rtc;
+    d->power_time_valid = ps.time_valid;
+    for (int i = 0; i < UI_POWER_ROWS; i++) {
+        d->power_start[i] = i < pn ? pe[i].start : 0;
+        d->power_end[i]   = i < pn ? pe[i].end : 0;
+    }
 }
+
+#define UI_NVS_NS "ui"
+static volatile bool display_on = true;
+
+void ui_display_set(bool on)
+{
+    if (on == display_on) return;
+    display_on = on;
+    nvs_handle_t h;
+    if (nvs_open(UI_NVS_NS, NVS_READWRITE, &h) == ESP_OK) {
+        nvs_set_u8(h, "on", on);
+        nvs_commit(h);
+        nvs_close(h);
+    }
+    ESP_LOGI(TAG, "Display %s", on ? "acceso" : "spento");
+}
+
+bool ui_display_get(void) { return display_on; }
 
 static void ui_pages_task(void *arg)
 {
@@ -1015,10 +1083,20 @@ static void ui_pages_task(void *arg)
     ui_pages_init(&ui);
     ssd1306_fb_reset();
     TickType_t last = xTaskGetTickCount();
+    bool panel_on = true;
 
     for (;;) {
         collect(&data);
-        ui_pages_step(&ui, &data, fb);
+        ui_pages_step(&ui, &data, fb);   /* anche da spento: le viste restano aggiornate */
+        bool want = display_on || data.setup != 0;
+        if (want != panel_on) {
+            if (ssd1306_fb_power(want) == ESP_OK) panel_on = want;
+            if (want) ssd1306_fb_invalidate();   /* al ritorno ridisegna tutto */
+        }
+        if (!panel_on) {
+            vTaskDelayUntil(&last, pdMS_TO_TICKS(UI_FRAME_MS));
+            continue;
+        }
         if (ssd1306_fb_flush(fb) != ESP_OK) {
             /* display assente o errore I2C: riprova piu' tardi */
             ESP_LOGW(TAG, "display non risponde, riprovo tra 5 s");
@@ -1033,6 +1111,13 @@ static void ui_pages_task(void *arg)
 
 void ui_pages_start(void)
 {
+    nvs_handle_t h;
+    uint8_t on = 1;
+    if (nvs_open(UI_NVS_NS, NVS_READONLY, &h) == ESP_OK) {
+        nvs_get_u8(h, "on", &on);
+        nvs_close(h);
+    }
+    display_on = on != 0;
     xTaskCreate(ui_pages_task, "ui_pages", 4096, NULL, 3, NULL);
 }
 #endif /* ESP_PLATFORM */

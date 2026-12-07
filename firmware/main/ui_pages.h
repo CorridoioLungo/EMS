@@ -37,6 +37,8 @@ extern "C" {
 #define UI_PAGE_LOADS_MS  5000
 #define UI_PAGE_LOAD_MS   4000   /* ogni singola presa */
 #define UI_PAGE_INFO_MS   5000
+#define UI_PAGE_POWER_MS  5000   /* blackout (solo se ce ne sono) */
+#define UI_POWER_ROWS     4      /* blackout mostrati sul display */
 
 /* Rete nella pagina A: 1 = immissione mostrata come "+" (guadagno),
    prelievo come "-". 0 = convenzione del firmware (prelievo positivo). */
@@ -85,6 +87,13 @@ typedef struct {
     char  setup_error[48];
     uint32_t uptime_s;
 
+    /* blackout (power_log): dal piu' recente; orari UTC, 0 = sconosciuto */
+    int      power_count;                    /* eventi nello storico (0 = pagina nascosta) */
+    uint32_t power_start[UI_POWER_ROWS];
+    uint32_t power_end[UI_POWER_ROWS];
+    int      power_rtc;                      /* power_rtc_t */
+    bool     power_time_valid;
+
     /* stato del controllore (per le viste "in azione") */
     int   on_timer_s, off_timer_s, next_candidate;
     bool  shedding, swapping;
@@ -114,6 +123,10 @@ void ui_pages_step(ui_pages_t *ui, const ui_data_t *d, uint8_t fb[UI_FB_SIZE]);
 #ifdef ESP_PLATFORM
 /* Avvia il task del display (aspetta la fine dell'animazione di avvio se presente). */
 void ui_pages_start(void);
+/* Display acceso o spento (pagina web, Home Assistant). La scelta resta salvata; durante la
+   configurazione del WiFi il display si accende comunque, perche' mostra la password. */
+void ui_display_set(bool on);
+bool ui_display_get(void);
 #endif
 
 #ifdef __cplusplus

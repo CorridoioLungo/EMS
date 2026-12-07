@@ -17,6 +17,7 @@
 #include "controller.h"
 #include "meter.h"
 #include "mqtt_manager.h"
+#include "power_log.h"
 #include "relay.h"
 #include "settings.h"
 #include "ssd1306.h"
@@ -77,6 +78,7 @@ void app_main(void)
     i2c_scan();
 
     relay_init();           // per primo: porta tutti i relè a OFF
+    power_log_init();       // ora dal DS1307, riconosce il blackout appena finito
     ssd1306_init(I2C_MASTER_PORT, I2C_ADDR_OLED);
     boot_anim_start();      // animazione in un task separato, l'avvio prosegue
 
@@ -84,6 +86,7 @@ void app_main(void)
     controller_start();
 
     wifi_init_sta(WIFI_SSID, WIFI_PASS);
+    power_log_start();      // ora da internet (SNTP) e battito
     mqtt_manager_init(MQTT_BROKER_URI, MQTT_USERNAME, MQTT_PASSWORD);
     webserver_start();
     boot_stages_start();    // segue misure / Wi-Fi / MQTT e accende le lettere

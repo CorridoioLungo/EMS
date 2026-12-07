@@ -5,6 +5,16 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### Power outage history and display on/off
+- Outage history (`power_log.c`, `ds1307.c`): start and end of the last 20 power outages, using
+  the DS1307 clock of the board (coin cell optional) and the internet time. Shown on a BLACKOUT
+  display page, in a web section (with *clear history*) and as Home Assistant sensors.
+  The module was prepared separately in `extras/power_log`; on integration the coin cell is
+  now considered working only after the clock kept time for 2 minutes alone, so that a reset
+  or a flash does not stop the backup heartbeat in NVS.
+- Display on/off from the web page and from Home Assistant (switch), saved in the board. During
+  WiFi setup the display turns on anyway.
+
 ### Italian or English firmware
 - The language is chosen at build time (`idf.py menuconfig` → *EMS*, or `sdkconfig.en`): display,
   web pages, events, errors, parameter names and Home Assistant entities. Every text sits next to

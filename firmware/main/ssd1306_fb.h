@@ -24,6 +24,8 @@ void      ssd1306_fb_invalidate(void);
 esp_err_t ssd1306_fb_flush(const uint8_t fb[1024]);
 /* Inversione hardware di tutto lo schermo (comandi 0xA7 / 0xA6). */
 esp_err_t ssd1306_fb_invert(bool on);
+/* Pannello acceso / spento (comandi 0xAF / 0xAE): da spento la RAM resta, non consuma. */
+esp_err_t ssd1306_fb_power(bool on);
 
 #ifdef __cplusplus
 }

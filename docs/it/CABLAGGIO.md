@@ -73,7 +73,7 @@ collegamento con il FV in produzione: se la potenza RETE resta positiva mentre s
 | Relè (PCF8574, attivi bassi) | morsetti relè 1…6 | I2C 0x24 |
 | Ingressi digitali (PCF8574) | morsetti DI 1…6 | I2C 0x22 (non usati) |
 | OLED SSD1306 128×64 | connettore display | I2C 0x3C |
-| RTC DS1307 | sulla scheda | I2C 0x68 (non usato) |
+| RTC DS1307 | sulla scheda | I2C 0x68, storico dei blackout (pila CR1220 facoltativa) |
 | Bus I2C | — | SDA = IO4, SCL = IO15, 100 kHz |
 | Tasto USER | sulla scheda | IO0 (tenuto 5 s = configurazione WiFi) |
 | Alimentazione | 12 V DC | dall'alimentatore DIN |

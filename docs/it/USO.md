@@ -18,6 +18,8 @@ da sola.
 | **Configura prese** | quali prese sono usate, nomi e priorità (1 = la più importante). **Salva prese** salva |
 | **Simulazione** | prove al banco senza misuratori (sotto) |
 | **Parametri** | i parametri della tabella sotto. **Salva** salva, **Ripristina default** rimette i valori di fabbrica |
+| **Display** | **Acceso / Spento** accende o spegne il display; la scelta resta salvata. Durante la configurazione del WiFi il display si accende comunque, perché mostra la password della rete della scheda |
+| **Blackout** | i blackout: inizio, fine, durata, e lo stato dell'orologio (pila OK, senza pila…). **Cancella storico** li cancella. Dettagli in [FIRMWARE.md](FIRMWARE.md#storico-dei-blackout) |
 | **Misuratori SDM120M** | stato dei due misuratori, tensione, contatori di energia e *Cambio ID Modbus* |
 | **Rete WiFi** (link in alto) | cambia la rete di casa ([INSTALLAZIONE.md](INSTALLAZIONE.md)) |
 

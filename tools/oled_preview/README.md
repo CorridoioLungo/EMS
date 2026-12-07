@@ -20,12 +20,12 @@ gcc -O2 -o boot_preview boot_preview.c ../../firmware/main/boot_anim.c
 python make_boot_gif.py             # -> boot_anim.gif, keyframes.png
 
 # Rotating pages / pagine a rotazione
-gcc -O2 -o pages_preview pages_preview.c ../../firmware/main/ui_pages.c -lm
+gcc -O2 -o pages_preview pages_preview.c ../../firmware/main/ui_pages.c ../../firmware/main/power_log.c -lm
 ./pages_preview 0 39                # scenario 0 sun, 1 evening, 2 night, 3 no WiFi; seconds
 python make_gif.py oled_pages.gif 100
 
 # Action views / viste delle azioni
-gcc -O2 -o actions_preview actions_preview.c ../../firmware/main/ui_pages.c -lm
+gcc -O2 -o actions_preview actions_preview.c ../../firmware/main/ui_pages.c ../../firmware/main/power_log.c -lm
 ./actions_preview
 python make_gif.py oled_actions.gif 100
 

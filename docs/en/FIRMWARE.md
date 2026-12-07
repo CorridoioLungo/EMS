@@ -72,7 +72,9 @@ server, the DNS of the WiFi setup and MQTT need more than the default 10).
 | `ssd1306.c` | basic OLED driver (init, text) |
 | `ssd1306_fb.c` | sends a framebuffer, only the columns that changed |
 | `boot_anim.c`, `boot_stages.c` | boot animation tied to the real boot stages ([DISPLAY.md](DISPLAY.md)) |
-| `ui_pages.c` | rotating pages, action views and setup screen |
+| `ui_pages.c` | rotating pages, action views and setup screen; display on/off |
+| `power_log.c` | outage history: heartbeat, outage detection at boot, time from the internet (SNTP) |
+| `ds1307.c` | DS1307 clock of the board: time (UTC) and battery-backed RAM |
 | `wifi.c` | home network in NVS, board network `EMS-xxxx` for the setup, DNS for the captive page, USER button |
 | `webserver.c` | web pages and JSON API |
 | `mqtt_manager.c` | MQTT client and Home Assistant discovery; broker set from the web page |
@@ -100,6 +102,9 @@ All on port 80, no authentication: keep the board on a trusted network.
 | GET | `/api/wifi/scan` | visible networks |
 | POST | `/api/wifi` | save the home network (`ssid`, `pass`) and connect |
 | POST | `/api/mqtt` | save the broker (`uri`, `user`, `pass`; without `pass` the password is kept) |
+| POST | `/api/display` | display on (`on=1`) or off (`on=0`); saved |
+| GET | `/api/power` | outage history and clock state |
+| POST | `/api/power/clear` | clear the outage history |
 
 ## MQTT and Home Assistant (optional)
 
@@ -131,6 +136,10 @@ appears by itself, with a link to the web page:
 | *&lt;outlet&gt;* potenza misurata | sensor, W | 0 until measured |
 | *&lt;outlet&gt;* rimisura | button | forgets the measured power |
 | the 9 control parameters | number | in the *configuration* section; same limits as the web page |
+| Display | switch | turns the display on or off |
+| Ultimo blackout, Fine ultimo blackout | sensor, timestamp | start and end of the last power outage |
+| Durata ultimo blackout | sensor, s | its duration |
+| Blackout registrati | sensor | outages in the history (*diagnostic*) |
 
 Only the outlets in use appear, with their name; enabling, disabling or renaming an outlet updates
 Home Assistant. The direction of the meters (`grid_sign`, `pv_sign`) is changed only from the web
@@ -149,9 +158,49 @@ board's MAC, shown on the web page):
 | `load/<n>/mode/set` | → board | `AUTO`, `OFF` or `ON` |
 | `load/<n>/forget` | → board | any payload: measure the outlet again |
 | `param/<key>/set` | → board | new value (e.g. `param/margin_w/set` → `250`); out-of-range values are ignored |
+| `power` | board → | JSON `{"count","start","end","duration_s","start_approx_s","rtc","time_valid"}`, times in ISO UTC, `null` if unknown |
+| `display` | board → | `ON` / `OFF` |
+| `display/set` | → board | `ON` or `OFF` |
 
 Values are published only when valid: without the grid meter there are no grid values, without
 the PV meter no PV values. Everything is also republished every 5 minutes and at each reconnection.
+
+## Power outage history
+
+The board records **when the power went off and when it came back** (the last 20 outages). It
+uses the DS1307 clock on the board, with or without its CR1220 coin cell, and the time from the
+internet (SNTP, `pool.ntp.org`).
+
+1. **Time.** As soon as there is internet the board takes the time and writes it into the DS1307.
+   At power-up, if the DS1307 is still counting (coin cell present), the time is valid at once.
+2. **Heartbeat.** While the time is valid the board notes "alive at …" every 10 s in the RAM of the
+   DS1307 (backed by the coin cell, no wear) and, until the coin cell has proved itself, every
+   60 s in NVS (about 1440 writes a day: negligible wear).
+3. **At boot**, if the reason is power-on or brown-out, it was an outage: start = last heartbeat,
+   end = boot time (at once with the coin cell; without it as soon as the internet time arrives).
+   Software restarts, crashes and watchdog resets are not outages.
+
+| Situation | Start | End |
+|---|---|---|
+| Coin cell present and working | ±10 s | exact, at once |
+| No coin cell, internet when power returns | ±60 s | exact, when the time arrives |
+| No coin cell and no internet | ±60 s | "waiting for the time" until the internet is back |
+
+- The coin cell counts as working only after the clock kept time for at least 2 minutes with the
+  board off: the reset button and flashing over USB are also "power-ups", but the DS1307 stays
+  powered by the board and keeps counting even without a cell.
+- Reset button and flashing are recorded as outages of a few seconds; clear them from the web page.
+- Times are stored in UTC; the display shows Italian time with daylight saving (`POWER_LOG_TZ` in
+  `power_log.h`), the web page the phone's time.
+- Without a coin cell the DS1307 datasheet asks for VBAT to be tied to ground; if it is left
+  open the chip may not answer and the page shows "clock not found". The history still works,
+  using NVS.
+
+Where it shows: page **BLACKOUT** on the display (only if there is at least one outage), section
+*Blackout* on the web page, sensors in Home Assistant. The module was written separately and its
+pure logic is tested on a PC; on the board the DS1307 (0x68) and the internet time have been
+checked, and outages from resets are recorded correctly. A real outage without power for minutes
+has not been tested yet.
 
 ## OLED previews on a PC
 

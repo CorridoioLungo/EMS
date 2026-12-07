@@ -62,6 +62,9 @@ simulazione; i nomi delle reti sono inventati.
 - **Display OLED** con animazione di accensione legata alle fasi vere dell'avvio, pagine a
   rotazione e viste delle azioni in corso.
 - **MQTT / Home Assistant** (facoltativi) con discovery automatico.
+- **Storico dei blackout**: a che ora è mancata la corrente e quando è tornata, su display,
+  pagina web e Home Assistant.
+- **Display acceso/spento** dalla pagina web o da Home Assistant.
 
 ## Come decide
 

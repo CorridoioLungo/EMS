@@ -10,6 +10,8 @@
  *   load/<n>/forget             comando: rimisura la presa
  *   params                      JSON con tutti i parametri
  *   param/<nome>/set            comando: nuovo valore di un parametro
+ *   power                       JSON: ultimo blackout (inizio, fine, durata) e orologio
+ *   display                     ON / OFF;  display/set: comando
  * Discovery: homeassistant/<tipo>/<id>/<oggetto>/config (retained).
  *
  * Thread: l'handler degli eventi gira nel task di esp-mqtt e non prende il lock (così
@@ -28,7 +30,9 @@
 #include "controller.h"
 #include "meter.h"
 #include "relay.h"
+#include "power_log.h"
 #include "settings.h"
+#include "ui_pages.h"
 #include "wifi.h"
 #include "esp_log.h"
 #include "esp_mac.h"
@@ -167,6 +171,22 @@ static void announce_fixed(void)
              "\"val_tpl\":\"{{ 'OFF' if value_json.measure else 'ON' }}\"", base);
     discovery("binary_sensor", "measure", f);
 
+    snprintf(f, sizeof(f), "\"name\":\"" TR("Ultimo blackout", "Last power outage") "\",\"stat_t\":\"%s/power\","
+             "\"dev_cla\":\"timestamp\",\"val_tpl\":\"{{ value_json.start }}\",\"ic\":\"mdi:transmission-tower-off\"", base);
+    discovery("sensor", "outage_start", f);
+    snprintf(f, sizeof(f), "\"name\":\"" TR("Fine ultimo blackout", "Last outage end") "\",\"stat_t\":\"%s/power\","
+             "\"dev_cla\":\"timestamp\",\"val_tpl\":\"{{ value_json.end }}\",\"ic\":\"mdi:transmission-tower\"", base);
+    discovery("sensor", "outage_end", f);
+    snprintf(f, sizeof(f), "\"name\":\"" TR("Durata ultimo blackout", "Last outage duration") "\",\"stat_t\":\"%s/power\","
+             "\"dev_cla\":\"duration\",\"unit_of_meas\":\"s\",\"val_tpl\":\"{{ value_json.duration_s }}\"", base);
+    discovery("sensor", "outage_duration", f);
+    snprintf(f, sizeof(f), "\"name\":\"" TR("Blackout registrati", "Recorded outages") "\",\"stat_t\":\"%s/power\","
+             "\"val_tpl\":\"{{ value_json.count }}\",\"ic\":\"mdi:counter\",\"ent_cat\":\"diagnostic\"", base);
+    discovery("sensor", "outage_count", f);
+    snprintf(f, sizeof(f), "\"name\":\"Display\",\"stat_t\":\"%s/display\",\"cmd_t\":\"%s/display/set\","
+             "\"ic\":\"mdi:monitor\",\"ent_cat\":\"config\"", base, base);
+    discovery("switch", "display", f);
+
     // Parametri come numeri modificabili (il verso dei misuratori resta solo nella pagina web)
     for (int i = 0; i < settings_param_count; i++) {
         const settings_param_t *p = &settings_params[i];
@@ -276,6 +296,11 @@ static void handle_command(const char *topic, int topic_len, const char *data, i
     if (sscanf(r, "relay/%d/%23s", &n, what) == 2 && strcmp(what, "set") == 0
         && n > LOAD_COUNT && n <= RELAY_COUNT) {
         relay_set(n, strcasecmp(d, "ON") == 0 || strcmp(d, "1") == 0);
+        return;
+    }
+    if (strcmp(r, "display/set") == 0) {
+        if (strcasecmp(d, "ON") == 0) ui_display_set(true);
+        else if (strcasecmp(d, "OFF") == 0) ui_display_set(false);
     }
 }
 
@@ -291,7 +316,7 @@ static void mqtt_event_handler(void *arg, esp_event_base_t ev_base, int32_t even
         last_error[0] = 0;
         ESP_LOGI(TAG, "Collegato al broker");
         esp_mqtt_client_publish(event->client, status_topic, "online", 0, 1, 1);
-        const char *subs[] = { "load/+/mode/set", "load/+/forget", "param/+/set", "relay/+/set" };
+        const char *subs[] = { "load/+/mode/set", "load/+/forget", "param/+/set", "relay/+/set", "display/set" };
         for (size_t i = 0; i < sizeof(subs) / sizeof(subs[0]); i++) {
             char sub[80];
             snprintf(sub, sizeof(sub), "%s/%s", base, subs[i]);
@@ -520,6 +545,14 @@ void mqtt_manager_tick(void)
              status, txt, c->shedding, c->measure_ok);
     snprintf(t, sizeof(t), "%s/ctrl", base);
     pub_if_changed(t, buf, last_ctrl, sizeof(last_ctrl), force);
+
+    static char last_power[256], last_display[4];
+    char pj[256];
+    power_log_json_last(pj, sizeof(pj));
+    snprintf(t, sizeof(t), "%s/power", base);
+    pub_if_changed(t, pj, last_power, sizeof(last_power), force);
+    snprintf(t, sizeof(t), "%s/display", base);
+    pub_if_changed(t, ui_display_get() ? "ON" : "OFF", last_display, sizeof(last_display), force);
     free(c);
 
     size_t n = 0;

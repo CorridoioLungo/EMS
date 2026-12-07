@@ -73,7 +73,9 @@ server web, il DNS della configurazione WiFi e MQTT ne usano più dei 10 di defa
 | `ssd1306.c` | driver OLED di base (inizializzazione, testo) |
 | `ssd1306_fb.c` | invio del framebuffer, solo le colonne cambiate |
 | `boot_anim.c`, `boot_stages.c` | animazione di accensione legata alle fasi reali dell'avvio ([DISPLAY.md](DISPLAY.md)) |
-| `ui_pages.c` | pagine a rotazione, viste delle azioni e schermata di configurazione |
+| `ui_pages.c` | pagine a rotazione, viste delle azioni e schermata di configurazione; display acceso/spento |
+| `power_log.c` | storico dei blackout: battito, riconoscimento all'avvio, ora da internet (SNTP) |
+| `ds1307.c` | orologio DS1307 della scheda: ora (UTC) e RAM alimentata dalla pila |
 | `wifi.c` | rete di casa in NVS, rete della scheda `EMS-xxxx` per la configurazione, DNS per la pagina che si apre da sola, tasto USER |
 | `webserver.c` | pagine web e API JSON |
 | `mqtt_manager.c` | client MQTT e discovery di Home Assistant; broker impostato dalla pagina web |
@@ -101,6 +103,9 @@ Tutto sulla porta 80, senza autenticazione: tieni la scheda su una rete fidata.
 | GET | `/api/wifi/scan` | reti visibili |
 | POST | `/api/wifi` | salva la rete di casa (`ssid`, `pass`) e si collega |
 | POST | `/api/mqtt` | salva il broker (`uri`, `user`, `pass`; senza `pass` la password resta quella di prima) |
+| POST | `/api/display` | display acceso (`on=1`) o spento (`on=0`); resta salvato |
+| GET | `/api/power` | storico dei blackout e stato dell'orologio |
+| POST | `/api/power/clear` | cancella lo storico dei blackout |
 
 ## MQTT e Home Assistant (facoltativi)
 
@@ -131,6 +136,10 @@ dispositivo *EMS KC868-A6*, con il link alla pagina web:
 | *&lt;presa&gt;* potenza misurata | sensor, W | 0 finché non è misurata |
 | *&lt;presa&gt;* rimisura | button | dimentica la potenza misurata |
 | i 9 parametri del controllo | number | nella sezione *configurazione*; stessi limiti della pagina web |
+| Display | switch | accende o spegne il display |
+| Ultimo blackout, Fine ultimo blackout | sensor, timestamp | inizio e fine dell'ultimo blackout |
+| Durata ultimo blackout | sensor, s | la sua durata |
+| Blackout registrati | sensor | blackout nello storico (*diagnostica*) |
 
 Compaiono solo le prese usate, con il loro nome; abilitare, disabilitare o rinominare una presa
 aggiorna Home Assistant. Il verso dei misuratori (`grid_sign`, `pv_sign`) si cambia solo dalla
@@ -149,9 +158,49 @@ della scheda, mostrato nella pagina web):
 | `load/<n>/mode/set` | → scheda | `AUTO`, `OFF` o `ON` |
 | `load/<n>/forget` | → scheda | qualunque contenuto: rimisura la presa |
 | `param/<nome>/set` | → scheda | nuovo valore (es. `param/margin_w/set` → `250`); valori fuori limite ignorati |
+| `power` | scheda → | JSON `{"count","start","end","duration_s","start_approx_s","rtc","time_valid"}`, orari ISO in UTC, `null` se sconosciuti |
+| `display` | scheda → | `ON` / `OFF` |
+| `display/set` | → scheda | `ON` o `OFF` |
 
 Si pubblicano solo valori validi: senza misuratore di rete niente valori di rete, senza misuratore
 FV niente valori FV. Tutto viene ripubblicato anche ogni 5 minuti e a ogni ricollegamento.
+
+## Storico dei blackout
+
+La scheda registra **a che ora è mancata la corrente e a che ora è tornata** (ultimi 20 blackout).
+Usa l'orologio DS1307 della scheda, con o senza la sua pila CR1220, e l'ora presa da internet
+(SNTP, `pool.ntp.org`).
+
+1. **Ora.** Appena c'è internet la scheda prende l'ora e la scrive nel DS1307. All'accensione, se
+   il DS1307 sta ancora contando (pila presente), l'ora è valida subito.
+2. **Battito.** Finché l'ora è valida la scheda annota "sono viva alle …" ogni 10 s nella RAM del
+   DS1307 (alimentata dalla pila, non si consuma) e, finché la pila non ha dato prova di
+   funzionare, ogni 60 s in NVS (circa 1440 scritture al giorno: usura trascurabile).
+3. **All'avvio**, se il motivo è accensione o calo di tensione, è stato un blackout: inizio =
+   ultimo battito, fine = ora dell'avvio (subito con la pila; senza, appena arriva l'ora da
+   internet). Riavvii software, crash e watchdog non sono blackout.
+
+| Situazione | Inizio | Fine |
+|---|---|---|
+| Pila presente e funzionante | ±10 s | esatta, subito |
+| Senza pila, internet al ritorno | ±60 s | esatta, quando arriva l'ora |
+| Senza pila e senza internet | ±60 s | "in attesa dell'ora" finché non torna internet |
+
+- La pila conta come funzionante solo dopo che l'orologio ha contato da solo per almeno 2 minuti a
+  scheda spenta: anche il tasto reset e il caricamento del firmware via USB sono "accensioni", ma
+  il DS1307 resta alimentato dalla scheda e conta anche senza pila.
+- Tasto reset e caricamento del firmware vengono registrati come blackout di pochi secondi; si
+  cancellano dalla pagina web.
+- Gli orari si salvano in UTC; il display mostra l'ora italiana con l'ora legale (`POWER_LOG_TZ` in
+  `power_log.h`), la pagina web quella del telefono.
+- Senza pila la scheda tecnica del DS1307 chiede di collegare VBAT a massa; lasciato scollegato il
+  chip potrebbe non rispondere e la pagina mostra "orologio non trovato". Lo storico funziona lo
+  stesso, con la NVS.
+
+Dove si vede: pagina **BLACKOUT** sul display (solo se c'è almeno un blackout), sezione
+*Blackout* nella pagina web, sensori in Home Assistant. Il modulo è stato scritto a parte e la sua
+logica è provata sul PC; sulla scheda sono stati verificati il DS1307 (0x68), l'ora da internet e
+la registrazione dei reset. Un vero blackout di qualche minuto non è ancora stato provato.
 
 ## Anteprime dell'OLED sul PC
 

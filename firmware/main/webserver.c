@@ -20,8 +20,10 @@
 #include "controller.h"
 #include "meter.h"
 #include "mqtt_manager.h"
+#include "power_log.h"
 #include "relay.h"
 #include "settings.h"
+#include "ui_pages.h"
 #include "wifi.h"
 
 static const char *TAG = "WEB";
@@ -66,6 +68,12 @@ TR("Non assorbe", "Not drawing") "</th></tr></thead><tbody id=simt></tbody></tab
 "<button onclick=saveSim()>" TR("Applica", "Apply") "</button></div>"
 "<div class=card><h2>" TR("Parametri", "Parameters") "</h2><div id=params></div>"
 "<button onclick=saveParams()>" TR("Salva", "Save") "</button><button onclick=resetParams()>" TR("Ripristina default", "Restore defaults") "</button></div>"
+"<div class=card><h2>Display</h2><span id=disp_st></span> "
+"<button id=disp_on onclick=disp(1)>" TR("Acceso", "On") "</button><button id=disp_off onclick=disp(0)>" TR("Spento", "Off") "</button>"
+"<p style='font-size:13px;color:#666'>" TR("Durante la configurazione del WiFi il display si accende comunque.", "During WiFi setup the display turns on anyway.") "</p></div>"
+"<div class=card><h2>Blackout</h2><div id=pw_st style='font-size:13px'></div>"
+"<table><thead><tr><th>" TR("Inizio", "Start") "</th><th>" TR("Fine", "End") "</th><th>" TR("Durata", "Duration") "</th></tr></thead><tbody id=pw></tbody></table>"
+"<button onclick=clearPower()>" TR("Cancella storico", "Clear history") "</button></div>"
 "<div class=card><h2>MQTT / Home Assistant</h2>"
 "<div>" TR("Stato", "State") ": <span id=mq_st>-</span> &middot; " TR("dispositivo", "device") " <code id=mq_id></code></div>"
 "<label>Broker <input type=text id=mq_uri style='width:220px' placeholder='mqtt://192.168.1.10'></label>"
@@ -100,6 +108,17 @@ TR("Broker vuoto = MQTT spento. Con Home Assistant: componente aggiuntivo "
 "function resetParams(){if(confirm('" TR("Ripristinare i parametri di default?", "Restore the default parameters?") "'))post('/api/settings/reset',{}).then(()=>{first=true;load()})}"
 "function saveMqtt(){let b={uri:$('mq_uri').value.trim(),user:$('mq_user').value};if($('mq_pass').value)b.pass=$('mq_pass').value;"
 "if($('mq_nopass').checked)b.pass='';post('/api/mqtt',b).then(t=>{$('mq_pass').value='';$('mq_nopass').checked=false;alert(t);first=true;load()})}"
+"function disp(o){post('/api/display',{on:o}).then(load)}"
+"function clearPower(){if(confirm('" TR("Cancellare lo storico dei blackout?", "Clear the outage history?") "'))fetch('/api/power/clear',{method:'POST'}).then(power)}"
+"function dur(s){return s==null?'?':s<60?s+' s':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'}"
+"function when(t){return t==null?'?':new Date(t*1000).toLocaleString()}"
+"function power(){fetch('/api/power').then(r=>r.json()).then(p=>{"
+"const R={battery_ok:'" TR("orologio con pila OK", "clock with battery OK") "',running:'" TR("orologio OK (pila non ancora provata)", "clock OK (battery not yet tested)") "',"
+"stopped:'" TR("orologio senza pila: inizio con errore fino a 60 s", "clock without battery: start accurate to 60 s") "',absent:'" TR("orologio non trovato", "clock not found") "'};"
+"$('pw_st').textContent=R[p.rtc]+(p.time_valid?'':' · " TR("ora non ancora valida (serve internet)", "time not valid yet (needs internet)") "');"
+"$('pw').innerHTML=p.events.length?p.events.map(e=>'<tr><td>'+when(e.start)+(e.start!=null&&e.flags&8?' (±1 min)':'')+'</td><td>'+"
+"(e.flags&2?'" TR("in attesa dell’ora", "waiting for the time") "':when(e.end))+'</td><td>'+dur(e.duration_s)+'</td></tr>').join(''):"
+"'<tr><td colspan=3>" TR("Nessun blackout registrato", "No outage recorded") "</td></tr>'})}"
 "function changeId(){post('/api/meter_id',{from:$('id_from').value,to:$('id_to').value}).then(t=>alert(t))}"
 "function stato(l){if(!l.enabled)return '<span class=off>" TR("non usata", "not used") "</span>';"
 "if(l.probing)return '<span class=prb>" TR("PROVA", "TEST") "</span>';if(l.on)return '<span class=on>" TR("ACCESA", "ON") "</span>'+(l.learn?' (" TR("misura", "measuring") ")':'');"
@@ -123,7 +142,8 @@ TR("Broker vuoto = MQTT spento. Con Home Assistant: componente aggiuntivo "
 TR("Esportata", "Exported") " '+s.meter.exp_kwh.toFixed(2)+' kWh &middot; " TR("FV", "PV") " '+s.meter.pv_kwh.toFixed(2)+' kWh';"
 "const q=s.mqtt;$('mq_st').innerHTML=!q.uri?'<span class=off>" TR("spento (nessun broker)", "off (no broker)") "</span>':q.connected?'<span class=on>" TR("collegato", "connected") "</span>':"
 "'<span class=imp>" TR("non collegato", "not connected") "</span>'+(q.error?' ('+esc(q.error)+')':'');$('mq_id').textContent=q.id;"
-"if(first){first=false;const p=s.settings;P=s.params;"
+"$('disp_st').textContent='';$('disp_on').className=s.display?'sel':'';$('disp_off').className=s.display?'':'sel';"
+"if(first){first=false;power();const p=s.settings;P=s.params;"
 "$('mq_uri').value=q.uri;$('mq_user').value=q.user;$('mq_pass').placeholder=q.has_pass?'(" TR("invariata", "unchanged") ")':'';"
 "$('params').innerHTML=P.map(x=>'<label>'+x[1]+' <input type=number id=p_'+x[0]+' value='+p[x[0]]+'> '+x[2]+'</label>').join('<br>');"
 "$('cfg').innerHTML=c.loads.map((l,i)=>'<tr><td>'+(i+1)+'</td><td><input type=checkbox id=e'+(i+1)+(l.enabled?' checked':'')+'></td>'+"
@@ -131,7 +151,7 @@ TR("Esportata", "Exported") " '+s.meter.exp_kwh.toFixed(2)+' kWh &middot; " TR("
 "$('sim_en').checked=p.sim;$('sim_pv').value=s.sim.pv;$('sim_house').value=s.sim.house;"
 "$('simt').innerHTML=s.sim.w.map((v,i)=>'<tr><td>'+(i+1)+' '+esc(c.loads[i].name)+'</td><td><input type=number step=100 id=sw'+(i+1)+' value='+v+'> W</td>'+"
 "'<td><input type=checkbox id=si'+(i+1)+(s.sim.idle[i]?' checked':'')+'></td></tr>').join('')}"
-"})}load();setInterval(load,1000);"
+"})}load();setInterval(load,1000);setInterval(power,30000);"
 "</script></body></html>";
 
 // ---------------------------------------------------------------------------
@@ -424,7 +444,8 @@ static esp_err_t state_handler(httpd_req_t *req)
     json_float(pv, sizeof(pv), m.pv_ok ? m.pv_w : NAN);
     json_float(house, sizeof(house), c->measure_ok ? m.house_w : NAN);
 
-    OUT("{\"uptime\":%lld,", (long long)(esp_timer_get_time() / 1000000));
+    OUT("{\"uptime\":%lld,\"display\":%s,", (long long)(esp_timer_get_time() / 1000000),
+        ui_display_get() ? "true" : "false");
     OUT("\"meter\":{\"sim\":%s,\"grid_ok\":%s,\"pv_ok\":%s,\"grid_w\":%s,\"pv_w\":%s,\"house_w\":%s,"
         "\"v\":%.1f,\"imp_kwh\":%.3f,\"exp_kwh\":%.3f,\"pv_kwh\":%.3f,\"errors\":%lu},",
         m.sim ? "true" : "false", m.grid_ok ? "true" : "false", m.pv_ok ? "true" : "false",
@@ -589,6 +610,32 @@ static esp_err_t mqtt_set_handler(httpd_req_t *req)
     return httpd_resp_sendstr(req, uri[0] ? TR("Salvato: mi collego al broker", "Saved: connecting to the broker") : TR("MQTT spento", "MQTT off"));
 }
 
+static esp_err_t display_handler(httpd_req_t *req)
+{
+    char body[32];
+    int on;
+    if (read_body(req, body, sizeof(body)) < 0 || !param_int(body, "on", &on)) {
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "on=0/1");
+    }
+    ui_display_set(on != 0);
+    return httpd_resp_sendstr(req, "OK");
+}
+
+static esp_err_t power_handler(httpd_req_t *req)
+{
+    static char buf[2048];   // il server web ha un solo task: nessun accesso concorrente
+    power_log_json_list(buf, sizeof(buf));
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, buf);
+}
+
+static esp_err_t power_clear_handler(httpd_req_t *req)
+{
+    power_log_clear();
+    httpd_resp_set_type(req, "application/json");
+    return httpd_resp_sendstr(req, "{\"ok\":true}");
+}
+
 static esp_err_t meter_id_handler(httpd_req_t *req)
 {
     char body[64];
@@ -604,7 +651,7 @@ static esp_err_t meter_id_handler(httpd_req_t *req)
 esp_err_t webserver_start(void)
 {
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
-    config.max_uri_handlers = 16;
+    config.max_uri_handlers = 20;
     config.lru_purge_enable = true;   // i telefoni in configurazione aprono molte connessioni
     config.stack_size = 8192;
     if (httpd_start(&server, &config) != ESP_OK) {
@@ -622,6 +669,9 @@ esp_err_t webserver_start(void)
         { .uri = "/api/sim",            .method = HTTP_POST, .handler = sim_handler },
         { .uri = "/api/meter_id",       .method = HTTP_POST, .handler = meter_id_handler },
         { .uri = "/api/mqtt",           .method = HTTP_POST, .handler = mqtt_set_handler },
+        { .uri = "/api/display",        .method = HTTP_POST, .handler = display_handler },
+        { .uri = "/api/power",          .method = HTTP_GET,  .handler = power_handler },
+        { .uri = "/api/power/clear",    .method = HTTP_POST, .handler = power_clear_handler },
         { .uri = "/wifi",               .method = HTTP_GET,  .handler = wifi_page_handler },
         { .uri = "/api/wifi/status",    .method = HTTP_GET,  .handler = wifi_status_handler },
         { .uri = "/api/wifi/scan",      .method = HTTP_GET,  .handler = wifi_scan_handler },

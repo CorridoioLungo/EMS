@@ -73,7 +73,7 @@ connection with the PV producing: if the GRID power stays positive while exporti
 | Relays (PCF8574, active low) | relay terminals 1…6 | I2C 0x24 |
 | Digital inputs (PCF8574) | DI terminals 1…6 | I2C 0x22 (not used) |
 | OLED SSD1306 128×64 | display connector | I2C 0x3C |
-| RTC DS1307 | on board | I2C 0x68 (not used) |
+| RTC DS1307 | on board | I2C 0x68, outage history (CR1220 coin cell optional) |
 | I2C bus | — | SDA = IO4, SCL = IO15, 100 kHz |
 | USER button | on board | IO0 (hold 5 s = WiFi setup) |
 | Power | 12 V DC | from the DIN power supply |

@@ -85,6 +85,12 @@ esp_err_t ssd1306_fb_flush(const uint8_t fb[1024])
     return ESP_OK;
 }
 
+esp_err_t ssd1306_fb_power(bool on)
+{
+    const uint8_t cmd = on ? 0xAF : 0xAE;
+    return write(0x00, &cmd, 1);
+}
+
 esp_err_t ssd1306_fb_invert(bool on)
 {
     const uint8_t cmd = on ? 0xA7 : 0xA6;
