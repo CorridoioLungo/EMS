@@ -6,6 +6,7 @@
  */
 
 #include "ui_pages.h"
+#include "lang.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -255,12 +256,12 @@ static void fmt_dur(char *out, size_t n, long s)
     if (s < 60)         snprintf(out, n, "%lds", s);
     else if (s < 3600)  snprintf(out, n, "%ldm", s / 60);
     else if (s < 86400) snprintf(out, n, "%ldh%02ldm", s / 3600, (s / 60) % 60);
-    else                snprintf(out, n, "%ldg%02ldh", s / 86400, (s / 3600) % 24);
+    else                snprintf(out, n, TR("%ldg%02ldh", "%ldd%02ldh"), s / 86400, (s / 3600) % 24);
 }
 
 static const char *mode_name(int m)
 {
-    return m == UI_MODE_ON ? "SEMPRE ON" : m == UI_MODE_OFF ? "SEMPRE OFF" : "AUTO";
+    return m == UI_MODE_ON ? TR("SEMPRE ON", "ALWAYS ON") : m == UI_MODE_OFF ? TR("SEMPRE OFF", "ALWAYS OFF") : "AUTO";
 }
 
 /* ------------------------------------------------------------------ */
@@ -347,10 +348,10 @@ static void page_loads(uint8_t *fb, const ui_data_t *d, int frame)
         snprintf(num, sizeof num, "%d", i + 1);
 
         if (!l->enabled)        snprintf(sub, sizeof sub, "--");
-        else if (l->probing)    snprintf(sub, sizeof sub, "PROVA");
+        else if (l->probing)    snprintf(sub, sizeof sub, TR("PROVA", "TEST"));
         else if (l->on)         { if (l->learned) snprintf(sub, sizeof sub, "%dW", l->power_w);
                                   else snprintf(sub, sizeof sub, "ON"); }
-        else if (l->idle)       snprintf(sub, sizeof sub, "NA");
+        else if (l->idle)       snprintf(sub, sizeof sub, TR("NA", "IDLE"));
         else                    snprintf(sub, sizeof sub, "OFF");
 
         rrect(fb, x0, y0, x1, y1, 4, filled, !l->enabled);
@@ -376,27 +377,27 @@ static void page_load(uint8_t *fb, const ui_data_t *d, int i, int frame)
         snprintf(s, sizeof s, "%d W", l->power_w);
         text_s(fb, 2, 13, s, 2, 1);
     } else {
-        text(fb, 2, 13, "Potenza", 1);
-        text(fb, 2, 21, "da misurare", 1);
+        text(fb, 2, 13, TR("Potenza", "Power"), 1);
+        text(fb, 2, 21, TR("da misurare", "not measured"), 1);
     }
 
     /* pastiglia di stato */
     int filled = l->on || (l->probing && (frame / 5) % 2);
-    const char *st = l->probing ? "PROVA" : l->on ? "ON" : l->idle ? "NA" : "OFF";
+    const char *st = l->probing ? TR("PROVA", "TEST") : l->on ? "ON" : l->idle ? TR("NA", "IDLE") : "OFF";
     rrect(fb, 94, 13, 126, 27, 4, filled, 0);
     text_c(fb, 110, 17, st, 1, !filled);
 
     /* riga di stato */
     if (l->probing) {
-        snprintf(s, sizeof s, "In prova: misuro...");
+        snprintf(s, sizeof s, TR("In prova: misuro...", "Testing: measuring"));
     } else if (l->on) {
-        if (l->since_s >= 0) { fmt_dur(t, sizeof t, l->since_s); snprintf(s, sizeof s, "Accesa da %s", t); }
-        else snprintf(s, sizeof s, "Accesa");
+        if (l->since_s >= 0) { fmt_dur(t, sizeof t, l->since_s); snprintf(s, sizeof s, TR("Accesa da %s", "On for %s"), t); }
+        else snprintf(s, sizeof s, TR("Accesa", "On"));
     } else if (l->idle) {
-        snprintf(s, sizeof s, "Non assorbe");
+        snprintf(s, sizeof s, TR("Non assorbe", "Not drawing"));
     } else {
-        if (l->since_s >= 0) { fmt_dur(t, sizeof t, l->since_s); snprintf(s, sizeof s, "Spenta da %s", t); }
-        else snprintf(s, sizeof s, "Spenta");
+        if (l->since_s >= 0) { fmt_dur(t, sizeof t, l->since_s); snprintf(s, sizeof s, TR("Spenta da %s", "Off for %s"), t); }
+        else snprintf(s, sizeof s, TR("Spenta", "Off"));
     }
     text(fb, 2, 30, s, 1);
 
@@ -405,10 +406,10 @@ static void page_load(uint8_t *fb, const ui_data_t *d, int i, int frame)
 
     if (l->idle) {
         fmt_dur(t, sizeof t, l->idle_remaining_s > 0 ? l->idle_remaining_s : 0);
-        snprintf(s, sizeof s, "Riprovo tra %s", t);
+        snprintf(s, sizeof s, TR("Riprovo tra %s", "Retry in %s"), t);
         text(fb, 2, 48, s, 1);
     } else if (l->last_delta_w) {
-        snprintf(s, sizeof s, "Ultima misura %+dW", l->last_delta_w);
+        snprintf(s, sizeof s, TR("Ultima misura %+dW", "Last test %+dW"), l->last_delta_w);
         text(fb, 2, 48, s, 1);
     }
 }
@@ -423,30 +424,30 @@ static void page_info(uint8_t *fb, const ui_data_t *d)
     int all_ok = d->measure_ok && d->wifi_ok && !mqtt_bad;
 
     fill_rect(fb, 0, 0, UI_W - 1, 10, 1);
-    text(fb, 2, 2, "DISPOSITIVO", 0);
+    text(fb, 2, 2, TR("DISPOSITIVO", "DEVICE"), 0);
     text(fb, UI_W - 2 - text_w(all_ok ? "OK" : "!", 1), 2, all_ok ? "OK" : "!", 0);
 
-    snprintf(s, sizeof s, "IP   %s", d->wifi_ok ? d->ip : "non connesso");
+    snprintf(s, sizeof s, "IP   %s", d->wifi_ok ? d->ip : TR("non connesso", "not connected"));
     text(fb, 2, 13, s, 1);
 
-    if (d->wifi_ok) snprintf(s, sizeof s, "Rete %.9s %ddBm", d->ssid, d->rssi);
-    else            snprintf(s, sizeof s, "Rete ---");
+    if (d->wifi_ok) snprintf(s, sizeof s, TR("Rete %.9s %ddBm", "Net  %.9s %ddBm"), d->ssid, d->rssi);
+    else            snprintf(s, sizeof s, TR("Rete ---", "Net  ---"));
     text(fb, 2, 22, s, 1);
 
     fmt_dur(t, sizeof t, (long)d->uptime_s);
-    snprintf(s, sizeof s, "Acceso da %s", t);
+    snprintf(s, sizeof s, TR("Acceso da %s", "Uptime %s"), t);
     text(fb, 2, 31, s, 1);
 
-    snprintf(s, sizeof s, "Misure %s  MQTT %s",
+    snprintf(s, sizeof s, TR("Misure %s  MQTT %s", "Meters %s  MQTT %s"),
              d->sim ? "SIM" : d->measure_ok ? "OK" : "NO",
              !d->mqtt_configured ? "--" : d->mqtt_ok ? "OK" : "NO");
     text(fb, 2, 40, s, 1);
 
     if (all_ok) {
-        snprintf(s, sizeof s, "Tutto OK");
+        snprintf(s, sizeof s, TR("Tutto OK", "All OK"));
     } else {
-        int n = snprintf(s, sizeof s, "Controlla:");
-        if (!d->measure_ok) n += snprintf(s + n, sizeof s - n, " Misure");
+        int n = snprintf(s, sizeof s, TR("Controlla:", "Check:"));
+        if (!d->measure_ok) n += snprintf(s + n, sizeof s - n, TR(" Misure", " Meters"));
         if (!d->wifi_ok)    n += snprintf(s + n, sizeof s - n, " WiFi");
         if (mqtt_bad)       n += snprintf(s + n, sizeof s - n, " MQTT");
     }
@@ -525,9 +526,9 @@ static void view_setup(uint8_t *fb, const ui_data_t *d, int frame)
     char s[40];
     if (d->setup == 3) {
         header(fb, "WIFI OK", -1);
-        snprintf(s, sizeof s, "Rete %.16s", d->ssid);
+        snprintf(s, sizeof s, TR("Rete %.16s", "Net %.16s"), d->ssid);
         text(fb, 2, 14, s, 1);
-        text(fb, 2, 28, "Configura da:", 1);
+        text(fb, 2, 28, TR("Configura da:", "Set up at:"), 1);
         // Una riga contiene 21 caratteri: "http://" + un IP lungo (es. 192.168.168.178) sono 22,
         // quindi in quel caso l'indirizzo va sulla riga sotto.
         snprintf(s, sizeof s, "http://%s", d->ip);
@@ -539,24 +540,24 @@ static void view_setup(uint8_t *fb, const ui_data_t *d, int frame)
         }
         return;
     }
-    header(fb, "CONFIGURA IL WIFI", -1);
+    header(fb, TR("CONFIGURA IL WIFI", "WIFI SETUP"), -1);
     if (d->setup == 2) {
-        text(fb, 2, 14, "Collegamento a", 1);
+        text(fb, 2, 14, TR("Collegamento a", "Connecting to"), 1);
         snprintf(s, sizeof s, "%.21s", d->ssid);
         text(fb, 2, 24, s, 1);
-        text(fb, 2, 38, "Le prese funzionano", 1);
+        text(fb, 2, 38, TR("Le prese funzionano", "Outlets still work"), 1);
         progress_busy(fb, frame);
         return;
     }
     if (d->ap_clients > 0) {
-        text(fb, 2, 14, "Telefono collegato", 1);
-        text(fb, 2, 26, "Scegli la rete", 1);
-        text(fb, 2, 35, "dal telefono", 1);
+        text(fb, 2, 14, TR("Telefono collegato", "Phone connected"), 1);
+        text(fb, 2, 26, TR("Scegli la rete", "Pick the network"), 1);
+        text(fb, 2, 35, TR("dal telefono", "on the phone"), 1);
         snprintf(s, sizeof s, "(%s/wifi)", d->ap_ip);
         text(fb, 2, 48, s, 1);
         return;
     }
-    text(fb, 2, 13, "Collegati alla rete", 1);
+    text(fb, 2, 13, TR("Collegati alla rete", "Join the network"), 1);
     text_s(fb, 2, 22, d->ap_ssid, 1, 1);
     snprintf(s, sizeof s, "Password %s", d->ap_pass);
     text(fb, 2, 32, s, 1);
@@ -564,7 +565,7 @@ static void view_setup(uint8_t *fb, const ui_data_t *d, int frame)
         snprintf(s, sizeof s, "! %.19s", d->setup_error);
         text(fb, 2, 45, s, 1);
     } else {
-        snprintf(s, sizeof s, "Poi %s", d->ap_ip);
+        snprintf(s, sizeof s, TR("Poi %s", "Then %s"), d->ap_ip);
         text(fb, 2, 45, s, 1);
     }
     (void)frame;
@@ -573,7 +574,7 @@ static void view_setup(uint8_t *fb, const ui_data_t *d, int frame)
 static void name_line(uint8_t *fb, const ui_load_t *l, int y)
 {
     char s[16];
-    snprintf(s, sizeof s, "%.13s", l->name[0] ? l->name : "Presa");
+    snprintf(s, sizeof s, "%.13s", l->name[0] ? l->name : TR("Presa", "Outlet"));
     text(fb, 44, y, s, 1);
 }
 
@@ -641,18 +642,18 @@ static void view_on(uint8_t *fb, const ui_pages_t *ui, const ui_data_t *d, int i
     const ui_load_t *l = &d->load[i];
     char s[24], t[12];
     int probe = !l->learned;
-    header(fb, probe ? "PROVO UNA PRESA" : "ACCENDO", -1);
+    header(fb, probe ? TR("PROVO UNA PRESA", "TESTING OUTLET") : TR("ACCENDO", "SWITCHING ON"), -1);
     socket_box(fb, i, 2, ui->frame, ui->action_frames);
     name_line(fb, l, 14);
     int left = d->on_delay_s - d->on_timer_s;
     if (left < 0) left = 0;
-    snprintf(s, sizeof s, "tra %ds", left);
+    snprintf(s, sizeof s, TR("tra %ds", "in %ds"), left);
     text_s(fb, 44, 23, s, 2, 1);
     fmt_kw(t, sizeof t, isnan(d->grid_w) ? NAN : -d->grid_w, 0);
     snprintf(s, sizeof s, "Surplus %s", t);
     text(fb, 44, 39, s, 1);
-    if (probe) snprintf(s, sizeof s, "Mai misurata");
-    else { fmt_kw(t, sizeof t, (float)(l->power_w + d->margin_w), 0); snprintf(s, sizeof s, "Serve   %s", t); }
+    if (probe) snprintf(s, sizeof s, TR("Mai misurata", "Never measured"));
+    else { fmt_kw(t, sizeof t, (float)(l->power_w + d->margin_w), 0); snprintf(s, sizeof s, TR("Serve   %s", "Needs   %s"), t); }
     text(fb, 44, 48, s, 1);
     progress(fb, d->on_delay_s > 0 ? (float)d->on_timer_s / d->on_delay_s : 1);
 }
@@ -661,18 +662,18 @@ static void view_off(uint8_t *fb, const ui_pages_t *ui, const ui_data_t *d, int 
 {
     const ui_load_t *l = &d->load[i];
     char s[24], t[12];
-    header(fb, "SPENGO", -1);
+    header(fb, TR("SPENGO", "SWITCHING OFF"), -1);
     socket_box(fb, i, 3, ui->frame, ui->action_frames);
     name_line(fb, l, 14);
     int left = d->off_delay_s - d->off_timer_s;
     if (left < 0) left = 0;
-    snprintf(s, sizeof s, "tra %ds", left);
+    snprintf(s, sizeof s, TR("tra %ds", "in %ds"), left);
     text_s(fb, 44, 23, s, 2, 1);
     fmt_kw(t, sizeof t, d->grid_w, 0);
-    snprintf(s, sizeof s, "Prelievo %s", t);
+    snprintf(s, sizeof s, TR("Prelievo %s", "Import %s"), t);
     text(fb, 44, 39, s, 1);
     fmt_kw(t, sizeof t, (float)d->off_import_w, 0);
-    snprintf(s, sizeof s, "Soglia   %s", t);
+    snprintf(s, sizeof s, TR("Soglia   %s", "Limit  %s"), t);
     text(fb, 44, 48, s, 1);
     progress(fb, d->off_delay_s > 0 ? (float)d->off_timer_s / d->off_delay_s : 1);
 }
@@ -681,18 +682,18 @@ static void view_learn(uint8_t *fb, const ui_pages_t *ui, const ui_data_t *d, in
 {
     const ui_load_t *l = &d->load[i];
     char s[24];
-    header(fb, "MISURO LA PRESA", -1);
+    header(fb, TR("MISURO LA PRESA", "MEASURING OUTLET"), -1);
     socket_box(fb, i, 1, ui->frame, ui->action_frames);
     name_line(fb, l, 14);
     int el = l->since_s < 0 ? 0 : l->since_s;
     if (l->learn == UI_LEARN_SETTLE) {
         int left = UI_LEARN_SETTLE_S - el;
-        snprintf(s, sizeof s, "Si assesta %ds", left < 0 ? 0 : left);
+        snprintf(s, sizeof s, TR("Si assesta %ds", "Settling %ds"), left < 0 ? 0 : left);
     } else {
         int n = el - UI_LEARN_SETTLE_S;
         if (n < 0) n = 0;
         if (n > UI_LEARN_SAMPLES) n = UI_LEARN_SAMPLES;
-        snprintf(s, sizeof s, "Campioni %d/%d", n, UI_LEARN_SAMPLES);
+        snprintf(s, sizeof s, TR("Campioni %d/%d", "Samples %d/%d"), n, UI_LEARN_SAMPLES);
     }
     text(fb, 44, 23, s, 1);
     chart(fb, ui, 44, 32, UI_W - 1, 52);
@@ -701,12 +702,12 @@ static void view_learn(uint8_t *fb, const ui_pages_t *ui, const ui_data_t *d, in
 
 static void view_swap(uint8_t *fb, const ui_pages_t *ui, const ui_data_t *d, int i)
 {
-    header(fb, "SCAMBIO PRESE", -1);
+    header(fb, TR("SCAMBIO PRESE", "SWAPPING OUTLETS"), -1);
     socket_box(fb, i, 2, ui->frame, ui->action_frames);
     name_line(fb, &d->load[i], 14);
-    text(fb, 44, 25, "Spengo le meno", 1);
-    text(fb, 44, 34, "importanti e", 1);
-    text(fb, 44, 43, "accendo questa", 1);
+    text(fb, 44, 25, TR("Spengo le meno", "Switching off"), 1);
+    text(fb, 44, 34, TR("importanti e", "less important"), 1);
+    text(fb, 44, 43, TR("accendo questa", "for this one"), 1);
     progress_busy(fb, ui->frame * 3);
 }
 
@@ -725,14 +726,14 @@ static void warning_icon(uint8_t *fb, int cx, int top, int h)
 static void view_shed(uint8_t *fb, const ui_pages_t *ui, const ui_data_t *d)
 {
     char s[24], t[12];
-    header(fb, "DISTACCO!", ui->frame);
+    header(fb, TR("DISTACCO!", "LOAD SHEDDING!"), ui->frame);
     warning_icon(fb, 20, 15, 34);
-    text(fb, 44, 15, "Prelievo oltre", 1);
-    text(fb, 44, 24, "il limite", 1);
+    text(fb, 44, 15, TR("Prelievo oltre", "Import above"), 1);
+    text(fb, 44, 24, TR("il limite", "the limit"), 1);
     fmt_kw(t, sizeof t, d->grid_w, 0);
     text_s(fb, 44, 35, t, 2, 1);
     fmt_kw(t, sizeof t, (float)d->shed_w, 0);
-    snprintf(s, sizeof s, "Limite %s", t);
+    snprintf(s, sizeof s, TR("Limite %s", "Limit %s"), t);
     text(fb, 44, 53, s, 1);
 }
 
@@ -741,21 +742,21 @@ static void view_event(uint8_t *fb, const ui_pages_t *ui, const ui_data_t *d)
     const ui_load_t *l = &d->load[ui->event_load];
     char s[24];
     int age = UI_EVENT_MS / UI_FRAME_MS - ui->event_frames;
-    header(fb, ui->event_on ? "ACCESA" : "SPENTA", -1);
+    header(fb, ui->event_on ? TR("ACCESA", "SWITCHED ON") : TR("SPENTA", "SWITCHED OFF"), -1);
     socket_box(fb, ui->event_load, ui->event_on ? 1 : 0, ui->frame, age);
     name_line(fb, l, 14);
     if (l->learned) { snprintf(s, sizeof s, "%d W", l->power_w); text_s(fb, 44, 26, s, 2, 1); }
-    text(fb, 44, 46, ui->event_on ? "Alimentata" : "Non alimentata", 1);
+    text(fb, 44, 46, ui->event_on ? TR("Alimentata", "Powered") : TR("Non alimentata", "Not powered"), 1);
 }
 
 static void view_cancel(uint8_t *fb, const ui_pages_t *ui, const ui_data_t *d)
 {
     int on = ui->cancel_type == A_ON;
-    header(fb, on ? "ACCENSIONE ANNULLATA" : "SPEGNIMENTO ANNULLATO", -1);
+    header(fb, on ? TR("ACCENSIONE ANNULLATA", "SWITCH-ON CANCELLED") : TR("SPEGNIMENTO ANNULLATO", "SWITCH-OFF CANCELLED"), -1);
     socket_box(fb, ui->cancel_load, 4, ui->frame, 5);
     name_line(fb, &d->load[ui->cancel_load], 14);
-    text(fb, 44, 27, on ? "Il surplus" : "Il prelievo", 1);
-    text(fb, 44, 36, on ? "non basta piu'" : "e' rientrato", 1);
+    text(fb, 44, 27, on ? TR("Il surplus", "Surplus no") : TR("Il prelievo", "Import is"), 1);
+    text(fb, 44, 36, on ? TR("non basta piu'", "longer enough") : TR("e' rientrato", "back to normal"), 1);
 }
 
 /* Aggiorna lo stato delle azioni; ritorna true se va mostrata una vista d'azione */
@@ -959,7 +960,7 @@ static void collect(ui_data_t *d)
     d->off_timer_s    = c.off_timer_s;
     d->next_candidate = c.next_candidate;
     d->shedding       = c.shedding;
-    d->swapping       = strstr(c.status, "Scambio") != NULL;   /* swap_pending non e' pubblico */
+    d->swapping       = c.swapping;
     d->on_delay_s     = st.on_delay_s;
     d->off_delay_s    = st.off_delay_s;
     d->min_on_s       = st.min_on_s;

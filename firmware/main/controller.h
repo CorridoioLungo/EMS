@@ -43,6 +43,7 @@ typedef struct {
     load_status_t load[LOAD_COUNT];
     bool measure_ok;        // misura di rete valida
     bool shedding;          // distacco per superamento limite in corso
+    bool swapping;          // scambio di prese in corso
     int on_timer_s;         // da quanto il surplus basta per la prossima presa
     int off_timer_s;        // da quanto si preleva oltre soglia
     int next_candidate;     // indice della prossima presa da accendere, -1 nessuna

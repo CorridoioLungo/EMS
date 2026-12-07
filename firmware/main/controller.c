@@ -18,6 +18,7 @@
  */
 
 #include "controller.h"
+#include "lang.h"
 #include <math.h>
 #include <stdarg.h>
 #include <stdio.h>
@@ -131,13 +132,13 @@ static const char *load_name(const settings_t *s, int i)
 static bool set_load(const settings_t *s, int i, bool on, const char *reason)
 {
     if (relay_set(i + 1, on) != ESP_OK) {
-        log_event("%s: errore relè", load_name(s, i));
+        log_event(TR("%s: errore relè", "%s: relay error"), load_name(s, i));
         return false;
     }
     rt[i].on = on;
     rt[i].changed_us = now_us();
     switch_epoch++;
-    log_event("%s %s: %s", load_name(s, i), on ? "ACCESA" : "spenta", reason);
+    log_event("%s %s: %s", load_name(s, i), on ? TR("ACCESA", "ON") : TR("spenta", "off"), reason);
 
     // Riferimento: solo i campioni presi dopo l'ultima commutazione di qualsiasi presa,
     // altrimenti un carico appena spento falserebbe la misura.
@@ -147,7 +148,7 @@ static bool set_load(const settings_t *s, int i, bool on, const char *reason)
     if (!on) rt[i].probing = false;
     if (on && k < BASELINE_MIN) {
         rt[i].probing = false;
-        log_event("%s: non misurata, commutazione troppo vicina", load_name(s, i));
+        log_event(TR("%s: non misurata, commutazione troppo vicina", "%s: not measured, another switch too close"), load_name(s, i));
     }
     if (on && k >= BASELINE_MIN) {
         rt[i].baseline = recent_median(k);
@@ -191,8 +192,8 @@ static void finish_learning(int i, const settings_t *s, const int order[LOAD_COU
     if (delta < idle_threshold) {
         rt[i].idle = true;
         rt[i].idle_until_us = now_us() + (int64_t)s->idle_retry_s * 1000000;
-        log_event("%s non assorbe (%+d W), riprovo tra %d min", c->name, (int)delta, s->idle_retry_s / 60);
-        if (c->mode == LOAD_MODE_AUTO) set_load(s, i, false, "non assorbe");
+        log_event(TR("%s non assorbe (%+d W), riprovo tra %d min", "%s not drawing (%+d W), retry in %d min"), c->name, (int)delta, s->idle_retry_s / 60);
+        if (c->mode == LOAD_MODE_AUTO) set_load(s, i, false, TR("non assorbe", "not drawing"));
         return;
     }
 
@@ -205,7 +206,7 @@ static void finish_learning(int i, const settings_t *s, const int order[LOAD_COU
     if (!c->learned || fabsf((float)(learned - old)) > 0.03f * old) {
         settings_set(&upd);
     }
-    log_event("%s assorbe %d W (stima %d W)", c->name, (int)delta, learned);
+    log_event(TR("%s assorbe %d W (stima %d W)", "%s draws %d W (estimate %d W)"), c->name, (int)delta, learned);
 
     // Fine della prova: se ora si preleva dalla rete, si spengono prima le prese meno importanti,
     // se bastano ad annullare il prelievo; altrimenti si spegne quella appena provata.
@@ -214,12 +215,12 @@ static void finish_learning(int i, const settings_t *s, const int order[LOAD_COU
         int mask = swap_victims(&upd, order, i, grid_now, &freed);
         if (freed >= grid_now) {
             char why[48];
-            snprintf(why, sizeof(why), "scambio per %s", c->name);
+            snprintf(why, sizeof(why), TR("scambio per %s", "swap for %s"), c->name);
             for (int v = 0; v < LOAD_COUNT; v++) {
                 if (mask & (1 << v)) set_load(s, v, false, why);
             }
         } else {
-            set_load(s, i, false, "prova finita, surplus insufficiente");
+            set_load(s, i, false, TR("prova finita, surplus insufficiente", "test done, surplus too low"));
         }
     }
 }
@@ -232,7 +233,7 @@ static void update_learning(float ref, bool ref_ok, const settings_t *s, const i
         if (!b->on || b->epoch_at_start != switch_epoch) {
             b->learn = LEARN_IDLE;   // un'altra commutazione falserebbe la misura
             b->probing = false;
-            log_event("%s: misura annullata", load_name(s, i));
+            log_event(TR("%s: misura annullata", "%s: measurement cancelled"), load_name(s, i));
             continue;
         }
         if (b->learn == LEARN_SETTLE && secs_since(b->learn_t0_us) >= LEARN_SETTLE_S) {
@@ -287,7 +288,7 @@ static void controller_task(void *arg)
             s.load[f].power_w = 0;
             settings_set(&s);
             rt[f].idle = false;
-            log_event("%s: potenza dimenticata, verrà riprovata", s.load[f].name);
+            log_event(TR("%s: potenza dimenticata, verrà riprovata", "%s: power forgotten, will be tested again"), s.load[f].name);
         }
 
         bool measure_ok = m.grid_updated_us != 0 && secs_since(m.grid_updated_us) < MEASURE_TIMEOUT_S;
@@ -306,7 +307,7 @@ static void controller_task(void *arg)
         for (int i = 0; i < LOAD_COUNT; i++) {
             if (rt[i].idle && now_us() >= rt[i].idle_until_us) {
                 rt[i].idle = false;
-                log_event("%s: torno a provarla", s.load[i].name);
+                log_event(TR("%s: torno a provarla", "%s: testing it again"), s.load[i].name);
             }
         }
 
@@ -314,9 +315,9 @@ static void controller_task(void *arg)
         for (int i = 0; i < LOAD_COUNT; i++) {
             const load_cfg_t *c = &s.load[i];
             if ((!c->enabled || c->mode == LOAD_MODE_OFF) && rt[i].on) {
-                set_load(&s, i, false, c->enabled ? "manuale OFF" : "presa disabilitata");
+                set_load(&s, i, false, c->enabled ? TR("manuale OFF", "manual OFF") : TR("presa disabilitata", "outlet disabled"));
             } else if (c->enabled && c->mode == LOAD_MODE_ON && !rt[i].on && !shedding && off_long_enough(i, &s)) {
-                set_load(&s, i, true, "manuale ON");
+                set_load(&s, i, true, TR("manuale ON", "manual ON"));
             }
         }
 
@@ -327,11 +328,11 @@ static void controller_task(void *arg)
         int candidate = -1;
         if (!measure_ok) {
             for (int i = 0; i < LOAD_COUNT; i++) {
-                if (rt[i].on && s.load[i].mode == LOAD_MODE_AUTO) set_load(&s, i, false, "misura assente");
+                if (rt[i].on && s.load[i].mode == LOAD_MODE_AUTO) set_load(&s, i, false, TR("misura assente", "no measurement"));
             }
             on_timer = off_timer = shed_timer = abort_timer = 0;
             swap_pending = -1;
-            state_msg = "MISURA ASSENTE";
+            state_msg = TR("MISURA ASSENTE", "NO MEASUREMENT");
         } else {
             float grid = m.grid_w;
             float surplus = -grid;
@@ -343,7 +344,7 @@ static void controller_task(void *arg)
                 if (victim < 0) victim = lowest_priority_on(&s, order, false, 0);
                 if (victim >= 0) {
                     char why[40];
-                    snprintf(why, sizeof(why), "distacco, prelievo %d W", (int)grid);
+                    snprintf(why, sizeof(why), TR("distacco, prelievo %d W", "shedding, import %d W"), (int)grid);
                     set_load(&s, victim, false, why);
                 }
                 shed_timer = 0;
@@ -364,10 +365,10 @@ static void controller_task(void *arg)
                     swap_pending = -1;
                     if (surplus >= c->power_w + s.margin_w) {
                         char why[40];
-                        snprintf(why, sizeof(why), "scambio, surplus %d W", (int)surplus);
+                        snprintf(why, sizeof(why), TR("scambio, surplus %d W", "swap, surplus %d W"), (int)surplus);
                         set_load(&s, i, true, why);
                     } else {
-                        log_event("%s: scambio annullato, surplus %d W", c->name, (int)surplus);
+                        log_event(TR("%s: scambio annullato, surplus %d W", "%s: swap cancelled, surplus %d W"), c->name, (int)surplus);
                     }
                     on_timer = off_timer = 0;
                 }
@@ -403,7 +404,7 @@ static void controller_task(void *arg)
             on_timer = (candidate >= 0) ? on_timer + 1 : 0;
             if (candidate >= 0 && swap_mask && on_timer >= s.on_delay_s) {
                 char why[48];
-                snprintf(why, sizeof(why), "scambio per %s", s.load[candidate].name);
+                snprintf(why, sizeof(why), TR("scambio per %s", "swap for %s"), s.load[candidate].name);
                 for (int v = 0; v < LOAD_COUNT; v++) {
                     if (swap_mask & (1 << v)) set_load(&s, v, false, why);
                 }
@@ -413,7 +414,7 @@ static void controller_task(void *arg)
             } else if (candidate >= 0 && on_timer >= s.on_delay_s) {
                 char why[40];
                 bool probe = !s.load[candidate].learned;
-                snprintf(why, sizeof(why), probe ? "prova, surplus %d W" : "surplus %d W", (int)surplus);
+                snprintf(why, sizeof(why), probe ? TR("prova, surplus %d W", "test, surplus %d W") : "surplus %d W", (int)surplus);
                 rt[candidate].probing = probe;
                 set_load(&s, candidate, true, why);
                 on_timer = off_timer = 0;
@@ -440,7 +441,7 @@ static void controller_task(void *arg)
             abort_timer = (!isnan(external) && external > s.off_import_w) ? abort_timer + 1 : 0;
             if (abort_timer >= s.off_delay_s) {
                 char why[48];
-                snprintf(why, sizeof(why), "misura interrotta, prelievo %d W", (int)grid);
+                snprintf(why, sizeof(why), TR("misura interrotta, prelievo %d W", "measurement stopped, import %d W"), (int)grid);
                 set_load(&s, meas, false, why);
                 abort_timer = off_timer = 0;
             }
@@ -453,7 +454,7 @@ static void controller_task(void *arg)
                 int victim = lowest_priority_on(&s, order, true, s.min_on_s);
                 if (victim >= 0) {
                     char why[40];
-                    snprintf(why, sizeof(why), "prelievo %d W", (int)grid);
+                    snprintf(why, sizeof(why), TR("prelievo %d W", "import %d W"), (int)grid);
                     set_load(&s, victim, false, why);
                     off_timer = 0;
                 }
@@ -461,14 +462,16 @@ static void controller_task(void *arg)
 
             learning = false;
             for (int i = 0; i < LOAD_COUNT; i++) learning |= rt[i].learn != LEARN_IDLE;
-            state_msg = shedding ? "DISTACCO" : learning ? "Misura presa" : swap_pending >= 0 ? "Scambio prese"
-                      : (grid < 0 ? "Immissione" : "Prelievo");
+            state_msg = shedding ? TR("DISTACCO", "SHEDDING") : learning ? TR("Misura presa", "Measuring outlet")
+                      : swap_pending >= 0 ? TR("Scambio prese", "Swapping outlets")
+                      : (grid < 0 ? TR("Immissione", "Export") : TR("Prelievo", "Import"));
         }
 
         // Stato pubblico
         xSemaphoreTake(lock, portMAX_DELAY);
         status.measure_ok = measure_ok;
         status.shedding = shedding;
+        status.swapping = swap_pending >= 0;
         status.on_timer_s = on_timer;
         status.off_timer_s = off_timer;
         status.next_candidate = swap_pending >= 0 ? swap_pending : candidate;
@@ -501,7 +504,7 @@ esp_err_t controller_start(void)
     memset(rt, 0, sizeof(rt));
     status.next_candidate = -1;
     for (int i = 0; i < LOAD_COUNT; i++) rt[i].on = relay_get(i + 1);
-    log_event("Controllo prese avviato");
+    log_event(TR("Controllo prese avviato", "Outlet control started"));
     xTaskCreate(controller_task, "controller", 8192, NULL, 5, NULL);
     return ESP_OK;
 }

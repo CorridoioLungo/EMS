@@ -1,0 +1,16 @@
+menu "EMS"
+
+    choice EMS_LANG
+        prompt "Lingua / Language"
+        default EMS_LANG_IT
+        help
+            Lingua di display, pagina web, eventi e nomi in Home Assistant.
+            Language of the display, web page, events and Home Assistant names.
+
+        config EMS_LANG_IT
+            bool "Italiano"
+        config EMS_LANG_EN
+            bool "English"
+    endchoice
+
+endmenu

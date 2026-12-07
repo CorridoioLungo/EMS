@@ -18,6 +18,7 @@
  */
 
 #include "mqtt_manager.h"
+#include "lang.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -132,13 +133,13 @@ typedef struct {
 } sensor_def_t;
 
 static const sensor_def_t sensors[] = {
-    { "grid_power",      "Potenza rete",      "W",   "power",   "measurement" },
-    { "pv_power",        "Potenza FV",        "W",   "power",   "measurement" },
-    { "house_power",     "Consumo casa",      "W",   "power",   "measurement" },
-    { "voltage",         "Tensione rete",     "V",   "voltage", "measurement" },
-    { "grid_import_kwh", "Energia prelevata", "kWh", "energy",  "total_increasing" },
-    { "grid_export_kwh", "Energia immessa",   "kWh", "energy",  "total_increasing" },
-    { "pv_kwh",          "Energia prodotta",  "kWh", "energy",  "total_increasing" },
+    { "grid_power",      TR("Potenza rete", "Grid power"),      "W",   "power",   "measurement" },
+    { "pv_power",        TR("Potenza FV", "PV power"),        "W",   "power",   "measurement" },
+    { "house_power",     TR("Consumo casa", "House load"),      "W",   "power",   "measurement" },
+    { "voltage",         TR("Tensione rete", "Grid voltage"),     "V",   "voltage", "measurement" },
+    { "grid_import_kwh", TR("Energia prelevata", "Energy imported"), "kWh", "energy",  "total_increasing" },
+    { "grid_export_kwh", TR("Energia immessa", "Energy exported"),   "kWh", "energy",  "total_increasing" },
+    { "pv_kwh",          TR("Energia prodotta", "Energy produced"),  "kWh", "energy",  "total_increasing" },
 };
 #define SENSOR_COUNT (int)(sizeof(sensors) / sizeof(sensors[0]))
 
@@ -153,16 +154,16 @@ static void announce_fixed(void)
         discovery("sensor", s->key, f);
     }
 
-    snprintf(f, sizeof(f), "\"name\":\"Stato\",\"stat_t\":\"%s/ctrl\",\"val_tpl\":\"{{ value_json.status }}\","
+    snprintf(f, sizeof(f), "\"name\":\"" TR("Stato", "State") "\",\"stat_t\":\"%s/ctrl\",\"val_tpl\":\"{{ value_json.status }}\","
              "\"ic\":\"mdi:state-machine\"", base);
     discovery("sensor", "status", f);
-    snprintf(f, sizeof(f), "\"name\":\"Ultimo evento\",\"stat_t\":\"%s/ctrl\",\"val_tpl\":\"{{ value_json.event }}\","
+    snprintf(f, sizeof(f), "\"name\":\"" TR("Ultimo evento", "Last event") "\",\"stat_t\":\"%s/ctrl\",\"val_tpl\":\"{{ value_json.event }}\","
              "\"ic\":\"mdi:message-text-outline\"", base);
     discovery("sensor", "event", f);
-    snprintf(f, sizeof(f), "\"name\":\"Distacco\",\"stat_t\":\"%s/ctrl\",\"dev_cla\":\"problem\","
+    snprintf(f, sizeof(f), "\"name\":\"" TR("Distacco", "Load shedding") "\",\"stat_t\":\"%s/ctrl\",\"dev_cla\":\"problem\","
              "\"val_tpl\":\"{{ 'ON' if value_json.shedding else 'OFF' }}\"", base);
     discovery("binary_sensor", "shedding", f);
-    snprintf(f, sizeof(f), "\"name\":\"Problema misure\",\"stat_t\":\"%s/ctrl\",\"dev_cla\":\"problem\","
+    snprintf(f, sizeof(f), "\"name\":\"" TR("Problema misure", "Meter problem") "\",\"stat_t\":\"%s/ctrl\",\"dev_cla\":\"problem\","
              "\"val_tpl\":\"{{ 'OFF' if value_json.measure else 'ON' }}\"", base);
     discovery("binary_sensor", "measure", f);
 
@@ -192,7 +193,7 @@ static void announce_load(int i, const settings_t *s)
     int n = i + 1;
 
     snprintf(obj, sizeof(obj), "load%d_mode", n);
-    snprintf(f, sizeof(f), "\"name\":%s modalità\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.mode }}\","
+    snprintf(f, sizeof(f), "\"name\":%s " TR("modalità", "mode") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.mode }}\","
              "\"cmd_t\":\"%s/load/%d/mode/set\",\"ops\":[\"AUTO\",\"OFF\",\"ON\"],\"ic\":\"mdi:tune-variant\"",
              name, base, n, base, n);
     discovery("select", obj, on ? f : NULL);
@@ -203,17 +204,17 @@ static void announce_load(int i, const settings_t *s)
     discovery("binary_sensor", obj, on ? f : NULL);
 
     snprintf(obj, sizeof(obj), "load%d_state", n);
-    snprintf(f, sizeof(f), "\"name\":%s stato\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.state }}\","
+    snprintf(f, sizeof(f), "\"name\":%s " TR("stato", "state") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.state }}\","
              "\"ic\":\"mdi:information-outline\"", name, base, n);
     discovery("sensor", obj, on ? f : NULL);
 
     snprintf(obj, sizeof(obj), "load%d_power", n);
-    snprintf(f, sizeof(f), "\"name\":%s potenza misurata\",\"stat_t\":\"%s/load/%d\",\"unit_of_meas\":\"W\","
+    snprintf(f, sizeof(f), "\"name\":%s " TR("potenza misurata", "measured power") "\",\"stat_t\":\"%s/load/%d\",\"unit_of_meas\":\"W\","
              "\"dev_cla\":\"power\",\"val_tpl\":\"{{ value_json.power }}\"", name, base, n);
     discovery("sensor", obj, on ? f : NULL);
 
     snprintf(obj, sizeof(obj), "load%d_forget", n);
-    snprintf(f, sizeof(f), "\"name\":%s rimisura\",\"cmd_t\":\"%s/load/%d/forget\",\"pl_prs\":\"PRESS\","
+    snprintf(f, sizeof(f), "\"name\":%s " TR("rimisura", "re-measure") "\",\"cmd_t\":\"%s/load/%d/forget\",\"pl_prs\":\"PRESS\","
              "\"ic\":\"mdi:refresh\"", name, base, n);
     discovery("button", obj, on ? f : NULL);
 }
@@ -310,9 +311,9 @@ static void mqtt_event_handler(void *arg, esp_event_base_t ev_base, int32_t even
         if (event->error_handle->error_type == MQTT_ERROR_TYPE_CONNECTION_REFUSED) {
             int code = event->error_handle->connect_return_code;
             snprintf(last_error, sizeof(last_error), "%s", code == MQTT_CONNECTION_REFUSE_BAD_USERNAME ||
-                     code == MQTT_CONNECTION_REFUSE_NOT_AUTHORIZED ? "utente o password rifiutati" : "connessione rifiutata");
+                     code == MQTT_CONNECTION_REFUSE_NOT_AUTHORIZED ? TR("utente o password rifiutati", "user or password rejected") : TR("connessione rifiutata", "connection refused"));
         } else if (event->error_handle->error_type == MQTT_ERROR_TYPE_TCP_TRANSPORT) {
-            snprintf(last_error, sizeof(last_error), "broker non raggiungibile");
+            snprintf(last_error, sizeof(last_error), TR("broker non raggiungibile", "broker unreachable"));
         }
         ESP_LOGW(TAG, "Errore MQTT: %s", last_error);
         break;
@@ -349,7 +350,7 @@ static void restart_client(void)
     }
     client = esp_mqtt_client_init(&cfg);
     if (!client) {
-        snprintf(last_error, sizeof(last_error), "broker non valido");
+        snprintf(last_error, sizeof(last_error), TR("broker non valido", "invalid broker"));
         ESP_LOGE(TAG, "esp_mqtt_client_init fallita");
         return;
     }
@@ -426,12 +427,12 @@ esp_err_t mqtt_manager_set_config(const char *uri, const char *user, const char 
 // ---------------------------------------------------------------------------
 static const char *load_state_text(const load_status_t *l)
 {
-    if (!l->enabled) return "non usata";
-    if (l->probing) return "in prova";
-    if (l->on && l->learn != LEARN_IDLE) return "in misura";
-    if (l->on) return "accesa";
-    if (l->idle) return "non assorbe";
-    return "spenta";
+    if (!l->enabled) return TR("non usata", "not used");
+    if (l->probing) return TR("in prova", "testing");
+    if (l->on && l->learn != LEARN_IDLE) return TR("in misura", "measuring");
+    if (l->on) return TR("accesa", "on");
+    if (l->idle) return TR("non assorbe", "not drawing");
+    return TR("spenta", "off");
 }
 
 // Pubblica solo se il contenuto è cambiato (o ogni 5 minuti, per sicurezza)

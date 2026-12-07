@@ -5,6 +5,13 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### Italian or English firmware
+- The language is chosen at build time (`idf.py menuconfig` → *EMS*, or `sdkconfig.en`): display,
+  web pages, events, errors, parameter names and Home Assistant entities. Every text sits next to
+  its translation as `TR("italiano", "english")` in the source; only the chosen language is built in.
+  The serial log stays in Italian.
+- The display no longer recognises an outlet swap from the status text: the controller reports it.
+
 ### Home Assistant over MQTT
 - The broker is set from the web page (card *MQTT / Home Assistant*) and saved in the board;
   `secrets.h` is only the initial value. The card shows the connection state and the last error.

@@ -7,6 +7,7 @@
  */
 
 #include "wifi.h"
+#include "lang.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -61,12 +62,12 @@ static int secs_since(int64_t t) { return (int)((now_us() - t) / 1000000); }
 static const char *reason_text(int r)
 {
     switch (r) {
-    case WIFI_REASON_NO_AP_FOUND:              return "rete non trovata";
+    case WIFI_REASON_NO_AP_FOUND:              return TR("rete non trovata", "network not found");
     case WIFI_REASON_AUTH_FAIL:
     case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
-    case WIFI_REASON_HANDSHAKE_TIMEOUT:        return "password errata o segnale debole";
-    case 0:                                    return "nessuna risposta";
-    default:                                   return "collegamento non riuscito";
+    case WIFI_REASON_HANDSHAKE_TIMEOUT:        return TR("password errata o segnale debole", "wrong password or weak signal");
+    case 0:                                    return TR("nessuna risposta", "no answer");
+    default:                                   return TR("collegamento non riuscito", "connection failed");
     }
 }
 

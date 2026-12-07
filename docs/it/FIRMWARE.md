@@ -3,7 +3,7 @@
 [English](../en/FIRMWARE.md)
 
 Progetto ESP-IDF in [`firmware/`](../../firmware). C puro, niente Arduino, nessun componente esterno
-oltre a ESP-IDF. I commenti nei sorgenti sono in italiano; ogni file inizia con una breve
+oltre a ESP-IDF. Il firmware si può compilare in italiano o in inglese (vedi sotto); i commenti nei sorgenti sono in italiano; ogni file inizia con una breve
 descrizione di cosa fa.
 
 ## Compilare e caricare
@@ -31,6 +31,28 @@ La rete WiFi di casa si imposta dal telefono ([INSTALLAZIONE.md](INSTALLAZIONE.m
 precaricare una rete, o per usare MQTT, copia `main/secrets.example.h` in `main/secrets.h`
 (ignorato da git) e compilalo. La rete scritta lì viene usata solo finché non ne è stata salvata
 una dalla pagina `/wifi`. Senza il file la compilazione stampa un avviso e usa valori segnaposto.
+
+### Lingua: italiano o inglese
+
+Il firmware esiste in due lingue: display, pagine web, eventi, messaggi di errore e nomi delle
+entità in Home Assistant. La lingua si sceglie quando si compila, e nel firmware finisce solo
+quella. Il log seriale resta in italiano.
+
+- **Italiano** (predefinito): i comandi qui sopra.
+- **Inglese**: si compila in una cartella a parte con le impostazioni inglesi:
+
+```powershell
+idf.py -B build_en -D SDKCONFIG=build_en/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.en" build
+idf.py -B build_en -D SDKCONFIG=build_en/sdkconfig -p COM6 -b 230400 flash
+```
+
+Si può anche scegliere con `idf.py menuconfig` → *EMS* → *Lingua / Language*. Nel codice ogni
+testo è scritto come `TR("italiano", "english")` ([`main/lang.h`](../../firmware/main/lang.h)): per
+cambiare una frase si modificano tutte e due. Sul display una riga contiene 21 caratteri (14
+accanto all'icona della presa).
+
+Cambiare lingua non tocca le impostazioni salvate: i nomi delle prese già salvati (es. "Presa 1")
+restano quelli; si rinominano dalla pagina web.
 
 ### Impostazioni di compilazione
 

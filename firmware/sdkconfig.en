@@ -1,0 +1,2 @@
+# Versione inglese: idf.py -B build_en -D SDKCONFIG=build_en/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.en" build
+CONFIG_EMS_LANG_EN=y

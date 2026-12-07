@@ -19,6 +19,7 @@
  */
 
 #include "boot_anim.h"
+#include "lang.h"
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -215,7 +216,7 @@ static const uint8_t font5x7[][5] = {
     {0x61,0x51,0x49,0x45,0x43}, /* Z */
 };
 
-static const char *const stage_label[3] = { "MISURE", "WIFI", "MQTT" };
+static const char *const stage_label[3] = { TR("MISURE", "METERS"), "WIFI", "MQTT" };
 
 /* ------------------------------------------------------------------ */
 /* Primitive (formato SSD1306: fb[pagina*128 + x], bit y%8)           */

@@ -7,6 +7,7 @@
  */
 
 #include "webserver.h"
+#include "lang.h"
 #include <ctype.h>
 #include <math.h>
 #include <stdio.h>
@@ -30,7 +31,7 @@ static httpd_handle_t server = NULL;
 // Pagina principale (stato aggiornato ogni secondo da /api/state)
 // ---------------------------------------------------------------------------
 static const char INDEX_HTML[] =
-"<!DOCTYPE html><html lang=it><head><meta charset=utf-8>"
+"<!DOCTYPE html><html lang=" TR("it", "en") "><head><meta charset=utf-8>"
 "<meta name=viewport content='width=device-width,initial-scale=1'><title>EMS</title><style>"
 "body{font-family:system-ui,sans-serif;margin:0;padding:12px;background:#f4f5f7;color:#222;max-width:820px}"
 "h1{font-size:20px;margin:4px 0 12px}h2{font-size:15px;margin:0 0 8px}"
@@ -43,39 +44,46 @@ static const char INDEX_HTML[] =
 "table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px;border-bottom:1px solid #eee;text-align:left}"
 "input[type=number]{width:70px}input[type=text]{width:140px}label{display:inline-block;margin:3px 10px 3px 0}"
 ".on{color:#1e8449;font-weight:600}.off{color:#888}.idle{color:#d35400;font-weight:600}.prb{color:#2471a3;font-weight:600}"
-"</style></head><body><a href=/wifi style='float:right;margin-top:6px;font-size:14px'>Rete WiFi</a><h1>EMS KC868-A6</h1>"
+"</style></head><body><a href=/wifi style='float:right;margin-top:6px;font-size:14px'>" TR("Rete WiFi", "WiFi network") "</a><h1>EMS KC868-A6</h1>"
 "<div class=card><div class=row>"
-"<div class=kpi><span>Rete</span><b id=grid>-</b><span id=gridl></span></div>"
-"<div class=kpi><span>Fotovoltaico</span><b id=pv>-</b></div>"
-"<div class=kpi><span>Consumo casa</span><b id=house>-</b></div></div>"
-"<div>Stato: <span class=st id=status>-</span> &middot; <span id=info></span></div></div>"
-"<div class=card><h2>Prese</h2><table><thead><tr><th>Pr.</th><th>Presa</th><th>Stato</th><th>Potenza</th><th>Modalità</th><th></th></tr></thead>"
+"<div class=kpi><span>" TR("Rete", "Grid") "</span><b id=grid>-</b><span id=gridl></span></div>"
+"<div class=kpi><span>" TR("Fotovoltaico", "Solar PV") "</span><b id=pv>-</b></div>"
+"<div class=kpi><span>" TR("Consumo casa", "House load") "</span><b id=house>-</b></div></div>"
+"<div>" TR("Stato", "State") ": <span class=st id=status>-</span> &middot; <span id=info></span></div></div>"
+"<div class=card><h2>" TR("Prese", "Outlets") "</h2><table><thead><tr><th>" TR("Pr.", "Pr.") "</th><th>" TR("Presa", "Outlet") "</th><th>"
+TR("Stato", "State") "</th><th>" TR("Potenza", "Power") "</th><th>" TR("Modalità", "Mode") "</th><th></th></tr></thead>"
 "<tbody id=loads></tbody></table></div>"
-"<div class=card><h2>Eventi</h2><table id=log></table></div>"
-"<div class=card><h2>Configura prese</h2><table><thead><tr><th>Relè</th><th>Usata</th><th>Nome</th><th>Priorità (1 = più importante)</th></tr></thead>"
-"<tbody id=cfg></tbody></table><button onclick=saveLoads()>Salva prese</button></div>"
-"<div class=card><h2>Simulazione (prove al banco)</h2>"
-"<label><input type=checkbox id=sim_en> attiva</label>"
-"<label>FV <input type=number id=sim_pv step=100> W</label>"
-"<label>Casa (senza prese) <input type=number id=sim_house step=100> W</label>"
-"<table><thead><tr><th>Relè</th><th>Potenza reale del carico</th><th>Non assorbe</th></tr></thead><tbody id=simt></tbody></table>"
-"<button onclick=saveSim()>Applica</button></div>"
-"<div class=card><h2>Parametri</h2><div id=params></div>"
-"<button onclick=saveParams()>Salva</button><button onclick=resetParams()>Ripristina default</button></div>"
+"<div class=card><h2>" TR("Eventi", "Events") "</h2><table id=log></table></div>"
+"<div class=card><h2>" TR("Configura prese", "Outlet setup") "</h2><table><thead><tr><th>" TR("Relè", "Relay") "</th><th>"
+TR("Usata", "In use") "</th><th>" TR("Nome", "Name") "</th><th>" TR("Priorità (1 = più importante)", "Priority (1 = most important)") "</th></tr></thead>"
+"<tbody id=cfg></tbody></table><button onclick=saveLoads()>" TR("Salva prese", "Save outlets") "</button></div>"
+"<div class=card><h2>" TR("Simulazione (prove al banco)", "Simulation (bench tests)") "</h2>"
+"<label><input type=checkbox id=sim_en> " TR("attiva", "on") "</label>"
+"<label>" TR("FV", "PV") " <input type=number id=sim_pv step=100> W</label>"
+"<label>" TR("Casa (senza prese)", "House (without outlets)") " <input type=number id=sim_house step=100> W</label>"
+"<table><thead><tr><th>" TR("Relè", "Relay") "</th><th>" TR("Potenza reale del carico", "Real power of the load") "</th><th>"
+TR("Non assorbe", "Not drawing") "</th></tr></thead><tbody id=simt></tbody></table>"
+"<button onclick=saveSim()>" TR("Applica", "Apply") "</button></div>"
+"<div class=card><h2>" TR("Parametri", "Parameters") "</h2><div id=params></div>"
+"<button onclick=saveParams()>" TR("Salva", "Save") "</button><button onclick=resetParams()>" TR("Ripristina default", "Restore defaults") "</button></div>"
 "<div class=card><h2>MQTT / Home Assistant</h2>"
-"<div>Stato: <span id=mq_st>-</span> &middot; dispositivo <code id=mq_id></code></div>"
+"<div>" TR("Stato", "State") ": <span id=mq_st>-</span> &middot; " TR("dispositivo", "device") " <code id=mq_id></code></div>"
 "<label>Broker <input type=text id=mq_uri style='width:220px' placeholder='mqtt://192.168.1.10'></label>"
-"<label>Utente <input type=text id=mq_user></label>"
+"<label>" TR("Utente", "User") " <input type=text id=mq_user></label>"
 "<label>Password <input type=password id=mq_pass style='width:140px'></label>"
-"<label style='font-size:13px'><input type=checkbox id=mq_nopass> nessuna password</label><br>"
-"<button onclick=saveMqtt()>Salva e collega</button>"
-"<p style='font-size:13px;color:#666'>Broker vuoto = MQTT spento. Con Home Assistant: componente aggiuntivo "
-"Mosquitto, poi qui mqtt://&lt;indirizzo di Home Assistant&gt; con un utente di Home Assistant. "
-"Il dispositivo compare da solo in Impostazioni &rarr; Dispositivi.</p></div>"
-"<div class=card><h2>Misuratori SDM120M</h2><div id=meters></div>"
-"<p style='font-size:13px'>Cambio ID Modbus (con un solo misuratore collegato): da "
-"<input type=number id=id_from value=1 min=1 max=247> a <input type=number id=id_to value=2 min=1 max=247> "
-"<button onclick=changeId()>Cambia</button></p></div>"
+"<label style='font-size:13px'><input type=checkbox id=mq_nopass> " TR("nessuna password", "no password") "</label><br>"
+"<button onclick=saveMqtt()>" TR("Salva e collega", "Save and connect") "</button>"
+"<p style='font-size:13px;color:#666'>"
+TR("Broker vuoto = MQTT spento. Con Home Assistant: componente aggiuntivo "
+   "Mosquitto, poi qui mqtt://&lt;indirizzo di Home Assistant&gt; con un utente di Home Assistant. "
+   "Il dispositivo compare da solo in Impostazioni &rarr; Dispositivi.",
+   "Empty broker = MQTT off. With Home Assistant: install the Mosquitto add-on, "
+   "then enter mqtt://&lt;Home Assistant address&gt; here with a Home Assistant user. "
+   "The device appears by itself in Settings &rarr; Devices.") "</p></div>"
+"<div class=card><h2>" TR("Misuratori", "Meters") " SDM120M</h2><div id=meters></div>"
+"<p style='font-size:13px'>" TR("Cambio ID Modbus (con un solo misuratore collegato): da ", "Change Modbus ID (with only one meter connected): from ")
+"<input type=number id=id_from value=1 min=1 max=247> " TR("a", "to") " <input type=number id=id_to value=2 min=1 max=247> "
+"<button onclick=changeId()>" TR("Cambia", "Change") "</button></p></div>"
 "<script>"
 "const N=6;let P=[],first=true;"
 "const $=id=>document.getElementById(id);"
@@ -89,32 +97,34 @@ static const char INDEX_HTML[] =
 "function saveSim(){let b={enabled:$('sim_en').checked?1:0,pv:$('sim_pv').value,house:$('sim_house').value};"
 "for(let i=1;i<=N;i++){b['w'+i]=$('sw'+i).value;b['i'+i]=$('si'+i).checked?1:0}post('/api/sim',b).then(()=>{first=true;load()})}"
 "function saveParams(){let b={};P.forEach(p=>b[p[0]]=$('p_'+p[0]).value);post('/api/settings',b).then(()=>{first=true;load()})}"
-"function resetParams(){if(confirm('Ripristinare i parametri di default?'))post('/api/settings/reset',{}).then(()=>{first=true;load()})}"
+"function resetParams(){if(confirm('" TR("Ripristinare i parametri di default?", "Restore the default parameters?") "'))post('/api/settings/reset',{}).then(()=>{first=true;load()})}"
 "function saveMqtt(){let b={uri:$('mq_uri').value.trim(),user:$('mq_user').value};if($('mq_pass').value)b.pass=$('mq_pass').value;"
 "if($('mq_nopass').checked)b.pass='';post('/api/mqtt',b).then(t=>{$('mq_pass').value='';$('mq_nopass').checked=false;alert(t);first=true;load()})}"
 "function changeId(){post('/api/meter_id',{from:$('id_from').value,to:$('id_to').value}).then(t=>alert(t))}"
-"function stato(l){if(!l.enabled)return '<span class=off>non usata</span>';"
-"if(l.probing)return '<span class=prb>PROVA</span>';if(l.on)return '<span class=on>ACCESA</span>'+(l.learn?' (misura)':'');"
-"if(l.idle)return '<span class=idle>non assorbe</span> ('+Math.ceil(l.idle_s/60)+' min)';return '<span class=off>spenta</span>'}"
+"function stato(l){if(!l.enabled)return '<span class=off>" TR("non usata", "not used") "</span>';"
+"if(l.probing)return '<span class=prb>" TR("PROVA", "TEST") "</span>';if(l.on)return '<span class=on>" TR("ACCESA", "ON") "</span>'+(l.learn?' (" TR("misura", "measuring") ")':'');"
+"if(l.idle)return '<span class=idle>" TR("non assorbe", "not drawing") "</span> ('+Math.ceil(l.idle_s/60)+' min)';return '<span class=off>" TR("spenta", "off") "</span>'}"
 "function load(){fetch('/api/state').then(r=>r.json()).then(s=>{"
 "const g=s.meter.grid_w;$('grid').textContent=w(g);$('grid').className=g>0?'imp':'exp';"
-"$('gridl').textContent=g==null?'':(g>0?'prelievo':'immissione');"
+"$('gridl').textContent=g==null?'':(g>0?'" TR("prelievo", "import") "':'" TR("immissione", "export") "');"
 "$('pv').textContent=w(s.meter.pv_w);$('house').textContent=w(s.meter.house_w);"
 "$('status').textContent=s.ctrl.status;const c=s.ctrl;"
-"$('info').textContent=(c.next>=0?'prossima: '+c.loads[c.next].name+' ('+c.on_timer+' s)':'')+"
-"(c.off_timer?' · prelievo da '+c.off_timer+' s':'')+' · uptime '+Math.floor(s.uptime/60)+' min';"
+"$('info').textContent=(c.next>=0?'" TR("prossima", "next") ": '+c.loads[c.next].name+' ('+c.on_timer+' s)':'')+"
+"(c.off_timer?' · " TR("prelievo da", "importing for") " '+c.off_timer+' s':'')+' · uptime '+Math.floor(s.uptime/60)+' min';"
 "const ord=c.loads.map((l,i)=>[l,i]).sort((a,b)=>(b[0].enabled-a[0].enabled)||(a[0].priority-b[0].priority));"
 "$('loads').innerHTML=ord.map(([l,i])=>{const M=['AUTO','OFF','ON'];"
 "return '<tr><td>'+(l.enabled?l.priority:'')+'</td><td>'+esc(l.name)+'</td><td>'+stato(l)+'</td><td>'+"
-"(l.learned?l.power+' W':(l.enabled?'da misurare':''))+'</td><td>'+(l.enabled?M.map((m,k)=>'<button class='+(l.mode==k?'sel':'')+' onclick=mode('+i+','+k+')>'+m+'</button>').join(''):'')+"
-"'</td><td>'+(l.enabled&&l.learned?'<button onclick=forget('+i+')>Rimisura</button>':'')+'</td></tr>'}).join('');"
+"(l.learned?l.power+' W':(l.enabled?'" TR("da misurare", "not measured") "':''))+'</td><td>'+(l.enabled?M.map((m,k)=>'<button class='+(l.mode==k?'sel':'')+' onclick=mode('+i+','+k+')>'+m+'</button>').join(''):'')+"
+"'</td><td>'+(l.enabled&&l.learned?'<button onclick=forget('+i+')>" TR("Rimisura", "Re-measure") "</button>':'')+'</td></tr>'}).join('');"
 "$('log').innerHTML=c.log.map(e=>'<tr><td>'+Math.floor(e.t/60)+':'+String(e.t%60).padStart(2,'0')+'</td><td>'+esc(e.m)+'</td></tr>').join('');"
-"$('meters').innerHTML='Rete (ID 1): '+(s.meter.grid_ok?'OK':'non risponde')+' &middot; FV (ID 2): '+(s.meter.pv_ok?'OK':'non risponde')+"
-"'<br>Tensione '+s.meter.v.toFixed(1)+' V &middot; Importata '+s.meter.imp_kwh.toFixed(2)+' kWh &middot; Esportata '+s.meter.exp_kwh.toFixed(2)+' kWh &middot; FV '+s.meter.pv_kwh.toFixed(2)+' kWh';"
-"const q=s.mqtt;$('mq_st').innerHTML=!q.uri?'<span class=off>spento (nessun broker)</span>':q.connected?'<span class=on>collegato</span>':"
-"'<span class=imp>non collegato</span>'+(q.error?' ('+esc(q.error)+')':'');$('mq_id').textContent=q.id;"
+"const nr='" TR("non risponde", "no answer") "';"
+"$('meters').innerHTML='" TR("Rete", "Grid") " (ID 1): '+(s.meter.grid_ok?'OK':nr)+' &middot; " TR("FV", "PV") " (ID 2): '+(s.meter.pv_ok?'OK':nr)+"
+"'<br>" TR("Tensione", "Voltage") " '+s.meter.v.toFixed(1)+' V &middot; " TR("Importata", "Imported") " '+s.meter.imp_kwh.toFixed(2)+' kWh &middot; "
+TR("Esportata", "Exported") " '+s.meter.exp_kwh.toFixed(2)+' kWh &middot; " TR("FV", "PV") " '+s.meter.pv_kwh.toFixed(2)+' kWh';"
+"const q=s.mqtt;$('mq_st').innerHTML=!q.uri?'<span class=off>" TR("spento (nessun broker)", "off (no broker)") "</span>':q.connected?'<span class=on>" TR("collegato", "connected") "</span>':"
+"'<span class=imp>" TR("non collegato", "not connected") "</span>'+(q.error?' ('+esc(q.error)+')':'');$('mq_id').textContent=q.id;"
 "if(first){first=false;const p=s.settings;P=s.params;"
-"$('mq_uri').value=q.uri;$('mq_user').value=q.user;$('mq_pass').placeholder=q.has_pass?'(invariata)':'';"
+"$('mq_uri').value=q.uri;$('mq_user').value=q.user;$('mq_pass').placeholder=q.has_pass?'(" TR("invariata", "unchanged") ")':'';"
 "$('params').innerHTML=P.map(x=>'<label>'+x[1]+' <input type=number id=p_'+x[0]+' value='+p[x[0]]+'> '+x[2]+'</label>').join('<br>');"
 "$('cfg').innerHTML=c.loads.map((l,i)=>'<tr><td>'+(i+1)+'</td><td><input type=checkbox id=e'+(i+1)+(l.enabled?' checked':'')+'></td>'+"
 "'<td><input type=text maxlength=19 id=n'+(i+1)+' value=\"'+esc(l.name)+'\"></td><td><input type=number min=1 max=6 id=p'+(i+1)+' value='+l.priority+'></td></tr>').join('');"
@@ -128,8 +138,8 @@ static const char INDEX_HTML[] =
 // Pagina della rete WiFi (si apre da sola sul telefono in configurazione)
 // ---------------------------------------------------------------------------
 static const char WIFI_HTML[] =
-"<!DOCTYPE html><html lang=it><head><meta charset=utf-8>"
-"<meta name=viewport content='width=device-width,initial-scale=1'><title>EMS - rete WiFi</title><style>"
+"<!DOCTYPE html><html lang=" TR("it", "en") "><head><meta charset=utf-8>"
+"<meta name=viewport content='width=device-width,initial-scale=1'><title>EMS - " TR("rete WiFi", "WiFi network") "</title><style>"
 "body{font-family:system-ui,sans-serif;margin:0;padding:12px;background:#f4f5f7;color:#222;max-width:520px}"
 "h1{font-size:20px;margin:4px 0 12px}h2{font-size:15px;margin:0 0 8px}"
 ".card{background:#fff;border-radius:10px;padding:12px;margin-bottom:12px;box-shadow:0 1px 3px #0002}"
@@ -139,35 +149,44 @@ static const char WIFI_HTML[] =
 "button{padding:8px 14px;border:1px solid #aaa;border-radius:6px;background:#fff;font-size:15px}"
 "button.go{background:#2c3e50;color:#fff;border-color:#2c3e50;width:100%}"
 ".ok{color:#1e8449;font-weight:600}.err{color:#c0392b}.muted{color:#777;font-size:13px}"
-"</style></head><body><h1>EMS &middot; rete WiFi</h1>"
+"</style></head><body><h1>EMS &middot; " TR("rete WiFi", "WiFi network") "</h1>"
 "<div class=card id=cur>&nbsp;</div>"
-"<div class=card><h2>Scegli la rete di casa</h2><div id=list class=muted>Cerco le reti&hellip;</div>"
-"<button onclick=scan()>Cerca di nuovo</button>"
-"<p><label>Rete<input type=text id=ssid maxlength=32 autocomplete=off></label>"
+"<div class=card><h2>" TR("Scegli la rete di casa", "Choose your home network") "</h2><div id=list class=muted>" TR("Cerco le reti", "Looking for networks") "&hellip;</div>"
+"<button onclick=scan()>" TR("Cerca di nuovo", "Search again") "</button>"
+"<p><label>" TR("Rete", "Network") "<input type=text id=ssid maxlength=32 autocomplete=off></label>"
 "<label>Password<input type=password id=pw maxlength=64></label>"
-"<label class=muted><input type=checkbox onclick=\"pw.type=this.checked?'text':'password'\"> mostra password</label></p>"
-"<button class=go onclick=go()>Collega</button><p id=msg></p></div>"
-"<p class=muted><a href=/>Pagina principale</a></p>"
+"<label class=muted><input type=checkbox onclick=\"pw.type=this.checked?'text':'password'\"> " TR("mostra password", "show password") "</label></p>"
+"<button class=go onclick=go()>" TR("Collega", "Connect") "</button><p id=msg></p></div>"
+"<p class=muted><a href=/>" TR("Pagina principale", "Main page") "</a></p>"
 "<script>"
-"const $=id=>document.getElementById(id),S=['','In configurazione','Collegamento','Collegata'];let sent=false,fails=0,ap='';"
+"const $=id=>document.getElementById(id),S=['','" TR("In configurazione", "Setup") "','" TR("Collegamento", "Connecting") "','" TR("Collegata", "Connected") "'];let sent=false,fails=0,ap='';"
 "const esc=t=>String(t).replace(/[&<>\"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;'}[c]));"
-"function scan(){$('list').textContent='Cerco le reti…';fetch('/api/wifi/scan').then(r=>r.json()).then(l=>{"
-"if(!l.length){$('list').textContent='Nessuna rete trovata';return}"
+"function scan(){$('list').textContent='" TR("Cerco le reti", "Looking for networks") "…';fetch('/api/wifi/scan').then(r=>r.json()).then(l=>{"
+"if(!l.length){$('list').textContent='" TR("Nessuna rete trovata", "No network found") "';return}"
 "$('list').innerHTML=l.map(n=>'<button class=net data-s=\"'+esc(n.ssid)+'\"><span>'+esc(n.ssid)+(n.open?'':' &#128274;')+'</span><span class=muted>'+'▂▄▆█'.slice(0,n.bars)+'</span></button>').join('');"
 "document.querySelectorAll('.net').forEach(b=>b.onclick=()=>{$('ssid').value=b.dataset.s;document.querySelectorAll('.net').forEach(x=>x.classList.toggle('sel',x==b));$('pw').focus()})"
-"}).catch(()=>{$('list').textContent='Ricerca non riuscita, riprova'})}"
+"}).catch(()=>{$('list').textContent='" TR("Ricerca non riuscita, riprova", "Search failed, try again") "'})}"
 "function go(){const s=$('ssid').value.trim(),p=$('pw').value;"
-"if(!s){$('msg').innerHTML='<span class=err>Scegli una rete</span>';return}"
-"if(p&&p.length<8){$('msg').innerHTML='<span class=err>La password ha almeno 8 caratteri</span>';return}"
+"if(!s){$('msg').innerHTML='<span class=err>" TR("Scegli una rete", "Choose a network") "</span>';return}"
+"if(p&&p.length<8){$('msg').innerHTML='<span class=err>" TR("La password ha almeno 8 caratteri", "The password has at least 8 characters") "</span>';return}"
 "fetch('/api/wifi',{method:'POST',body:new URLSearchParams({ssid:s,pass:p})}).then(r=>r.ok?r.text():r.text().then(t=>{throw t}))"
-".then(()=>{sent=true;$('msg').innerHTML='Collegamento a <b>'+esc(s)+'</b>&hellip; ci vogliono fino a 40 s. Se il telefono perde la rete '+esc(ap)+' l\\'indirizzo nuovo compare anche sul display.'})"
+".then(()=>{sent=true;$('msg').innerHTML='" TR("Collegamento a", "Connecting to") " <b>'+esc(s)+'</b>&hellip; "
+TR("ci vogliono fino a 40 s. Se il telefono perde la rete ", "this takes up to 40 s. If the phone loses the network ") "'+esc(ap)+'"
+TR(" l\\'indirizzo nuovo compare anche sul display.", " the new address is also shown on the display.") "'})"
 ".catch(e=>{$('msg').innerHTML='<span class=err>'+esc(e)+'</span>'})}"
 "function poll(){fetch('/api/wifi/status').then(r=>r.json()).then(s=>{fails=0;ap=s.ap;"
-"let h=s.connected?'Collegata a <b>'+esc(s.ssid)+'</b><br>Indirizzo <b>'+s.ip+'</b>':(s.has?'Non collegata a <b>'+esc(s.ssid)+'</b>':'Nessuna rete di casa configurata');"
-"if(s.state)h+='<br><span class=muted>Rete della scheda: '+esc(s.ap)+' ('+S[s.state].toLowerCase()+')</span>';$('cur').innerHTML=h;"
-"if(sent&&s.state==3){$('msg').innerHTML='<span class=ok>Collegata a '+esc(s.ssid)+'</span><br>Ricollega il telefono alla rete di casa, poi apri <a href=\"http://'+s.ip+'/\">http://'+s.ip+'</a>.<br><span class=muted>La rete '+esc(s.ap)+' si spegne tra un minuto.</span>';sent=false}"
-"else if(sent&&s.state==1&&s.error){$('msg').innerHTML='<span class=err>Non riesco a collegarmi: '+esc(s.error)+'. Controlla la password e riprova.</span>';sent=false}"
-"}).catch(()=>{if(sent&&++fails==3)$('msg').innerHTML+='<br><span class=muted>Il telefono non vede più la scheda: se si è collegata alla rete di casa l\\'indirizzo è sul display.</span>'})}"
+"let h=s.connected?'" TR("Collegata a", "Connected to") " <b>'+esc(s.ssid)+'</b><br>" TR("Indirizzo", "Address") " <b>'+s.ip+'</b>':"
+"(s.has?'" TR("Non collegata a", "Not connected to") " <b>'+esc(s.ssid)+'</b>':'" TR("Nessuna rete di casa configurata", "No home network set up") "');"
+"if(s.state)h+='<br><span class=muted>" TR("Rete della scheda", "Board network") ": '+esc(s.ap)+' ('+S[s.state].toLowerCase()+')</span>';$('cur').innerHTML=h;"
+"if(sent&&s.state==3){$('msg').innerHTML='<span class=ok>" TR("Collegata a", "Connected to") " '+esc(s.ssid)+'</span><br>"
+TR("Ricollega il telefono alla rete di casa, poi apri", "Reconnect the phone to your home network, then open")
+" <a href=\"http://'+s.ip+'/\">http://'+s.ip+'</a>.<br><span class=muted>" TR("La rete", "The network") " '+esc(s.ap)+' "
+TR("si spegne tra un minuto.", "turns off in a minute.") "</span>';sent=false}"
+"else if(sent&&s.state==1&&s.error){$('msg').innerHTML='<span class=err>" TR("Non riesco a collegarmi", "Cannot connect") ": '+esc(s.error)+'. "
+TR("Controlla la password e riprova.", "Check the password and try again.") "</span>';sent=false}"
+"}).catch(()=>{if(sent&&++fails==3)$('msg').innerHTML+='<br><span class=muted>"
+TR("Il telefono non vede più la scheda: se si è collegata alla rete di casa l\\'indirizzo è sul display.",
+   "The phone no longer sees the board: if it joined your home network, the address is on the display.") "</span>'})}"
 "scan();poll();setInterval(poll,1500);"
 "</script></body></html>";
 
@@ -265,7 +284,7 @@ static esp_err_t not_found_handler(httpd_req_t *req, httpd_err_code_t err)
 {
     wifi_setup_info_t w;
     if (from_setup_ap(req, &w)) return redirect_to_setup(req, &w);
-    httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, "Pagina non trovata");
+    httpd_resp_send_err(req, HTTPD_404_NOT_FOUND, TR("Pagina non trovata", "Page not found"));
     return ESP_FAIL;
 }
 
@@ -355,11 +374,11 @@ static esp_err_t wifi_set_handler(httpd_req_t *req)
     char body[512], ssid[40], pass[72];
     if (read_body(req, body, sizeof(body)) < 0) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "body");
     if (!param_str(body, "ssid", ssid, 33) || !ssid[0]) {
-        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Nome della rete non valido");
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, TR("Nome della rete non valido", "Invalid network name"));
     }
     if (!param_str(body, "pass", pass, 65)) pass[0] = 0;
     if (wifi_set_credentials(ssid, pass) != ESP_OK) {
-        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "Password non valida (8-64 caratteri)");
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, TR("Password non valida (8-64 caratteri)", "Invalid password (8-64 characters)"));
     }
     return httpd_resp_sendstr(req, "OK");
 }
@@ -460,7 +479,7 @@ static esp_err_t load_mode_handler(httpd_req_t *req)
     int id, mode;
     if (read_body(req, body, sizeof(body)) < 0 || !param_int(body, "id", &id) || !param_int(body, "mode", &mode)
         || id < 1 || id > LOAD_COUNT || mode < LOAD_MODE_AUTO || mode > LOAD_MODE_ON) {
-        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "id/mode non validi");
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, TR("id/mode non validi", "invalid id/mode"));
     }
     settings_t s;
     settings_get(&s);
@@ -474,7 +493,7 @@ static esp_err_t load_forget_handler(httpd_req_t *req)
     char body[32];
     int id;
     if (read_body(req, body, sizeof(body)) < 0 || !param_int(body, "id", &id) || id < 1 || id > LOAD_COUNT) {
-        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "id non valido");
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, TR("id non valido", "invalid id"));
     }
     controller_forget_load(id - 1);
     return httpd_resp_sendstr(req, "OK");
@@ -562,12 +581,12 @@ static esp_err_t mqtt_set_handler(httpd_req_t *req)
     if (!param_str(body, "user", user, sizeof(user))) user[0] = 0;
     bool keep_pass = !param_str(body, "pass", pass, sizeof(pass));
     if (uri[0] && strncmp(uri, "mqtt://", 7) != 0 && strncmp(uri, "mqtts://", 8) != 0) {
-        return httpd_resp_sendstr(req, "Il broker deve iniziare con mqtt:// (es. mqtt://192.168.1.10)");
+        return httpd_resp_sendstr(req, TR("Il broker deve iniziare con mqtt:// (es. mqtt://192.168.1.10)", "The broker must start with mqtt:// (e.g. mqtt://192.168.1.10)"));
     }
     if (mqtt_manager_set_config(uri, user, keep_pass ? NULL : pass) != ESP_OK) {
-        return httpd_resp_sendstr(req, "Impostazioni MQTT non salvate");
+        return httpd_resp_sendstr(req, TR("Impostazioni MQTT non salvate", "MQTT settings not saved"));
     }
-    return httpd_resp_sendstr(req, uri[0] ? "Salvato: mi collego al broker" : "MQTT spento");
+    return httpd_resp_sendstr(req, uri[0] ? TR("Salvato: mi collego al broker", "Saved: connecting to the broker") : TR("MQTT spento", "MQTT off"));
 }
 
 static esp_err_t meter_id_handler(httpd_req_t *req)
@@ -576,10 +595,10 @@ static esp_err_t meter_id_handler(httpd_req_t *req)
     int from, to;
     if (read_body(req, body, sizeof(body)) < 0 || !param_int(body, "from", &from) || !param_int(body, "to", &to)
         || from < 1 || from > 247 || to < 1 || to > 247) {
-        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "ID non validi (1-247)");
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, TR("ID non validi (1-247)", "Invalid IDs (1-247)"));
     }
     esp_err_t r = meter_change_id((uint8_t)from, (uint8_t)to);
-    return httpd_resp_sendstr(req, r == ESP_OK ? "ID cambiato" : "Il misuratore non ha risposto");
+    return httpd_resp_sendstr(req, r == ESP_OK ? TR("ID cambiato", "ID changed") : TR("Il misuratore non ha risposto", "The meter did not answer"));
 }
 
 esp_err_t webserver_start(void)

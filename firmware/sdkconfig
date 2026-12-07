@@ -717,6 +717,15 @@ CONFIG_PARTITION_TABLE_MD5=y
 # end of Partition Table
 
 #
+# EMS
+#
+# default:
+CONFIG_EMS_LANG_IT=y
+# default:
+# CONFIG_EMS_LANG_EN is not set
+# end of EMS
+
+#
 # Compiler options
 #
 # default:

@@ -5,7 +5,8 @@
 The KC868-A6 has a 128×64 SSD1306 OLED. The firmware draws on it a boot animation, rotating
 pages, live action views and the WiFi setup screens. Every picture here was rendered on a PC by
 the same C code that runs on the board ([tools/oled_preview](../../tools/oled_preview)), so what
-you see is pixel for pixel what the display shows. The texts are in Italian; the tables translate them.
+you see is pixel for pixel what the display shows. The pictures show the Italian firmware and the tables translate the texts; the English firmware
+shows the translations directly ([FIRMWARE.md](FIRMWARE.md#language-italian-or-english)).
 
 ## Boot animation
 

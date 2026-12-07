@@ -4,6 +4,7 @@
  */
 
 #include "settings.h"
+#include "lang.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -47,7 +48,7 @@ static void defaults(settings_t *s)
     memset(s, 0, sizeof(*s));
     default_params(s);
     for (int i = 0; i < LOAD_COUNT; i++) {
-        snprintf(s->load[i].name, LOAD_NAME_LEN, "Presa %d", i + 1);
+        snprintf(s->load[i].name, LOAD_NAME_LEN, TR("Presa %d", "Outlet %d"), i + 1);
         s->load[i].enabled = 0;
         s->load[i].priority = i + 1;
         s->load[i].mode = LOAD_MODE_AUTO;
@@ -136,17 +137,17 @@ static const size_t param_offset[] = {
 #undef P
 
 const settings_param_t settings_params[] = {
-    { "margin_w",     "Margine accensione",                         "W", 0,   5000,  false },
-    { "on_delay_s",   "Ritardo accensione",                         "s", 1,   3600,  false },
-    { "off_import_w", "Soglia prelievo spegnimento",                "W", 0,   5000,  false },
-    { "off_delay_s",  "Ritardo spegnimento",                        "s", 1,   3600,  false },
-    { "min_on_s",     "Minimo acceso",                              "s", 0,   7200,  false },
-    { "min_off_s",    "Minimo spento",                              "s", 0,   7200,  false },
-    { "shed_w",       "Distacco immediato oltre",                   "W", 500, 20000, false },
-    { "idle_retry_s", "Riprova presa che non assorbe dopo",         "s", 60,  86400, false },
-    { "probe_min_w",  "Surplus minimo per provare una presa nuova", "W", 0,   5000,  false },
-    { "grid_sign",    "Verso misuratore rete (1/-1)",               "",  -1,  1,     true },
-    { "pv_sign",      "Verso misuratore FV (1/-1)",                 "",  -1,  1,     true },
+    { "margin_w",     TR("Margine accensione", "Switch-on margin"),                         "W", 0,   5000,  false },
+    { "on_delay_s",   TR("Ritardo accensione", "Switch-on delay"),                         "s", 1,   3600,  false },
+    { "off_import_w", TR("Soglia prelievo spegnimento", "Switch-off import threshold"),                "W", 0,   5000,  false },
+    { "off_delay_s",  TR("Ritardo spegnimento", "Switch-off delay"),                        "s", 1,   3600,  false },
+    { "min_on_s",     TR("Minimo acceso", "Minimum on time"),                              "s", 0,   7200,  false },
+    { "min_off_s",    TR("Minimo spento", "Minimum off time"),                              "s", 0,   7200,  false },
+    { "shed_w",       TR("Distacco immediato oltre", "Immediate shedding above"),                   "W", 500, 20000, false },
+    { "idle_retry_s", TR("Riprova presa che non assorbe dopo", "Retry an idle outlet after"),         "s", 60,  86400, false },
+    { "probe_min_w",  TR("Surplus minimo per provare una presa nuova", "Minimum surplus to test a new outlet"), "W", 0,   5000,  false },
+    { "grid_sign",    TR("Verso misuratore rete (1/-1)", "Grid meter direction (1/-1)"), "",  -1,  1,     true },
+    { "pv_sign",      TR("Verso misuratore FV (1/-1)", "PV meter direction (1/-1)"), "",  -1,  1,     true },
 };
 const int settings_param_count = sizeof(settings_params) / sizeof(settings_params[0]);
 _Static_assert(sizeof(param_offset) / sizeof(param_offset[0]) ==

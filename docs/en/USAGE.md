@@ -4,7 +4,8 @@
 
 Open `http://<board-address>/` from any device on the home network. The address is on the
 display (page *DISPOSITIVO*) and in your router's client list. The page refreshes by itself.
-The labels are in Italian; this guide translates them.
+This guide uses the labels of the Italian firmware and translates them; the English firmware
+([FIRMWARE.md](FIRMWARE.md#language-italian-or-english)) shows the English labels directly.
 
 <img src="../images/web_ui_full.png" width="560" alt="Full web page in simulation">
 

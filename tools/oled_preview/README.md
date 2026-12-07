@@ -34,4 +34,6 @@ python setup_preview.py oled_setup.png
 ```
 
 `make_gif.py out.gif 100 12 40` also saves frames 12 and 40 as PNG.
+English screens / schermate in inglese: add `-DCONFIG_EMS_LANG_EN=1` to the `gcc` lines
+(`setup_preview.py` draws the WiFi setup screens in Italian only).
 The data shown (loads, IP addresses, network names) are made up.

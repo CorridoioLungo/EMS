@@ -121,8 +121,9 @@ Single phase. Built for a 3 kW contract; the threshold is a parameter.
 | Firmware, build, MQTT, preview tools | [FIRMWARE](docs/en/FIRMWARE.md) | [FIRMWARE](docs/it/FIRMWARE.md) |
 | History | [CHANGELOG](docs/CHANGELOG.md) | |
 
-The web page, the display and the comments in the source code are in **Italian**; the docs explain
-every label in English.
+The firmware can be built in **Italian** (default) or **English**: display, web pages, events and
+Home Assistant names ([how](docs/en/FIRMWARE.md#language-italian-or-english)). The documentation
+shows the Italian screens and translates every label; the comments in the source code are in Italian.
 
 ## Repository layout
 

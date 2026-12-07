@@ -3,7 +3,7 @@
 [Italiano](../it/FIRMWARE.md)
 
 ESP-IDF project in [`firmware/`](../../firmware). Plain C, no Arduino, no external components
-beyond ESP-IDF. The comments in the sources are in Italian; every file starts with a short
+beyond ESP-IDF. The firmware can be built in Italian or English (see below); the comments in the sources are in Italian; every file starts with a short
 description of what it does.
 
 ## Build and flash
@@ -30,6 +30,28 @@ The home WiFi network is set from the phone ([INSTALLATION.md](INSTALLATION.md))
 network, or to use MQTT, copy `main/secrets.example.h` to `main/secrets.h` (ignored by git) and fill
 it in. The network written there is used only until one has been saved from the `/wifi` page.
 Without the file the build prints a note and uses placeholders.
+
+### Language: Italian or English
+
+The firmware exists in two languages: display, web pages, events, error messages and the names
+of the entities in Home Assistant. The language is chosen when building, and only that language
+ends up in the firmware. The serial log stays in Italian.
+
+- **Italian** (default): the commands above.
+- **English**: build in a separate folder with the English settings:
+
+```powershell
+idf.py -B build_en -D SDKCONFIG=build_en/sdkconfig -D "SDKCONFIG_DEFAULTS=sdkconfig.defaults;sdkconfig.en" build
+idf.py -B build_en -D SDKCONFIG=build_en/sdkconfig -p COM6 -b 230400 flash
+```
+
+You can also pick it with `idf.py menuconfig` → *EMS* → *Lingua / Language*. In the code every
+text is written as `TR("italiano", "english")` ([`main/lang.h`](../../firmware/main/lang.h)): to
+change a sentence, edit both. On the display a line holds 21 characters (14 next to the outlet
+icon).
+
+Changing language does not touch the saved settings: outlet names already saved (e.g. "Presa 1")
+stay as they are; rename them from the web page.
 
 ### Build settings
 

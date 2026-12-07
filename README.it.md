@@ -124,6 +124,9 @@ Impianto monofase. Pensato per un contratto da 3 kW; la soglia è un parametro.
 | Firmware, compilazione, MQTT, anteprime | [FIRMWARE](docs/it/FIRMWARE.md) | [FIRMWARE](docs/en/FIRMWARE.md) |
 | Storia del progetto | | [CHANGELOG](docs/CHANGELOG.md) |
 
+Il firmware si compila in **italiano** (predefinito) o in **inglese**: display, pagine web, eventi
+e nomi in Home Assistant ([come](docs/it/FIRMWARE.md#lingua-italiano-o-inglese)).
+
 ## Struttura del repository
 
 ```
