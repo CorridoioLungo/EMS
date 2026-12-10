@@ -77,6 +77,7 @@ typedef struct {
     char  ssid[33];
     int   rssi;
     bool  mqtt_configured, mqtt_ok;
+    const char *svc;         /* nome del servizio mostrato: NULL = "MQTT" (ESPHome: "HA") */
 
     /* configurazione WiFi (rete della scheda accesa) */
     int   setup;             /* 0 spenta, 1 in attesa, 2 collegamento, 3 collegata */
@@ -120,7 +121,7 @@ void ui_pages_init(ui_pages_t *ui);
 /* Disegna il fotogramma successivo e fa avanzare la rotazione. */
 void ui_pages_step(ui_pages_t *ui, const ui_data_t *d, uint8_t fb[UI_FB_SIZE]);
 
-#ifdef ESP_PLATFORM
+#if defined(ESP_PLATFORM) && !defined(EMS_DRAW_ONLY)   /* EMS_DRAW_ONLY: solo il disegno (versione ESPHome) */
 /* Avvia il task del display (aspetta la fine dell'animazione di avvio se presente). */
 void ui_pages_start(void);
 /* Display acceso o spento (pagina web, Home Assistant). La scelta resta salvata; durante la

@@ -147,8 +147,11 @@ appears by itself, with a link to the web page:
 | Blackout registrati | sensor | outages in the history (*diagnostic*) |
 
 All 6 outlets appear, including unused ones, with their name. Entity IDs are fixed
-(`select.ems_load1_mode`, `switch.ems_load1_used`, … up to `ems_load6_…`) and do not change when
-an outlet is renamed. A ready-made dashboard with all the outlets is in
+(`select.ems_kc868_a6_presa_1_modalita`, `switch.ems_kc868_a6_presa_1_usata`, … up to
+`…_presa_6_…`), the same in Italian and English and the same as the ESPHome version
+([ESPHOME.md](ESPHOME.md)), and do not change when an outlet is renamed. Home Assistant assigns
+them when the entity first appears: an existing device with the old IDs (`select.ems_load1_mode`…)
+keeps them until it is removed from the MQTT integration. A ready-made dashboard with all the outlets is in
 [`tools/home_assistant`](../../tools/home_assistant). The direction of the meters (`grid_sign`, `pv_sign`) is changed only from the web
 page.
 

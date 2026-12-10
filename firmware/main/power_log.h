@@ -95,7 +95,7 @@ void power_log_fmt_duration(long s, char *out, size_t n, bool english);
 void     power_log_hb_encode(uint32_t epoch, uint8_t out[POWER_LOG_HB_LEN]);
 uint32_t power_log_hb_decode(const uint8_t in[POWER_LOG_HB_LEN]);   /* 0 se non valido */
 
-#ifdef ESP_PLATFORM
+#if defined(ESP_PLATFORM) && !defined(EMS_DRAW_ONLY)   /* EMS_DRAW_ONLY: solo il disegno (versione ESPHome) */
 /* Subito dopo settings_init() e i2c_master_init(): fuso orario, ora dal DS1307,
    riconoscimento del blackout appena finito. */
 void power_log_init(void);

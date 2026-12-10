@@ -1,0 +1,99 @@
+# Una presa dell'EMS: relè sul PCF8574 e entità per Home Assistant.
+# Incluso 6 volte da ems-kc868-a6.yaml con vars: n (1..6) e pin (0..5).
+# I testi (${t_...}) vengono da lang/it.yaml o lang/en.yaml.
+
+switch:
+  # Relè: PCF8574 -> 74HCT14 -> ULN2003, pin BASSO = relè eccitato. Lo comanda solo il controllo.
+  - platform: gpio
+    id: relay${n}
+    name: "${t_relay} ${n}"
+    internal: true
+    restore_mode: ALWAYS_OFF
+    pin:
+      pcf8574: pcf_relays
+      number: ${pin}
+      mode:
+        output: true
+      inverted: true
+  - platform: template
+    id: load${n}_used
+    name: "${t_outlet} ${n} ${t_used}"
+    icon: mdi:power-socket-eu
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+  # Solo per la plancia "Prese" (tools/home_assistant): nasconde la presa
+  - platform: template
+    id: load${n}_hidden
+    name: "${t_outlet} ${n} ${t_hidden}"
+    icon: mdi:eye-off-outline
+    entity_category: config
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_OFF
+
+select:
+  - platform: template
+    id: load${n}_mode
+    name: "${t_outlet} ${n} ${t_mode}"
+    icon: mdi:tune-variant
+    options: ["AUTO", "OFF", "ON"]
+    initial_option: "AUTO"
+    optimistic: true
+    restore_value: true
+
+number:
+  - platform: template
+    id: load${n}_priority
+    name: "${t_outlet} ${n} ${t_priority}"
+    icon: mdi:sort-numeric-ascending
+    entity_category: config
+    min_value: 1
+    max_value: 6
+    step: 1
+    initial_value: ${n}
+    mode: box
+    optimistic: true
+    restore_value: true
+
+text:
+  - platform: template
+    id: load${n}_name
+    name: "${t_outlet} ${n} ${t_name}"
+    icon: mdi:rename
+    entity_category: config
+    mode: text
+    min_length: 1
+    max_length: 19
+    initial_value: "${t_outlet} ${n}"
+    optimistic: true
+    restore_value: true
+
+sensor:
+  - platform: template
+    id: load${n}_power
+    name: "${t_outlet} ${n} ${t_power}"
+    unit_of_measurement: W
+    device_class: power
+    state_class: measurement
+    accuracy_decimals: 0
+    update_interval: never
+
+text_sensor:
+  - platform: template
+    id: load${n}_state
+    name: "${t_outlet} ${n} ${t_state}"
+    icon: mdi:information-outline
+    update_interval: never
+
+binary_sensor:
+  - platform: template
+    id: load${n}_on
+    name: "${t_outlet} ${n} ${t_on}"
+    device_class: power
+
+button:
+  - platform: template
+    name: "${t_outlet} ${n} ${t_remeasure}"
+    icon: mdi:refresh
+    on_press:
+      - lambda: id(ems_core).forget_load(${n} - 1);

@@ -220,31 +220,33 @@ static void announce_load(int i, const settings_t *s)
     name[strlen(name) - 1] = 0;   // senza la virgoletta finale: si aggiunge il resto del nome
     int n = i + 1;
 
-#define LOAD_ENTITY(component, suffix, fmt, ...) do { \
+// entity_id = quello che Home Assistant dà alla versione ESPHome (esphome/, nomi in italiano):
+// una sola plancia "Prese" per i due firmware. unique_id invariato (load<n>_<suffix>).
+#define LOAD_ENTITY(component, suffix, id, fmt, ...) do { \
         snprintf(obj, sizeof(obj), "load%d_%s", n, suffix); \
-        snprintf(f, sizeof(f), fmt ",\"default_entity_id\":\"" component ".ems_load%d_%s\"", __VA_ARGS__, n, suffix); \
+        snprintf(f, sizeof(f), fmt ",\"default_entity_id\":\"" component ".ems_kc868_a6_presa_%d_" id "\"", __VA_ARGS__, n); \
         discovery(component, obj, f); \
     } while (0)
 
-    LOAD_ENTITY("select", "mode", "\"name\":%s " TR("modalità", "mode") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.mode }}\","
+    LOAD_ENTITY("select", "mode", "modalita", "\"name\":%s " TR("modalità", "mode") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.mode }}\","
                 "\"cmd_t\":\"%s/load/%d/mode/set\",\"ops\":[\"AUTO\",\"OFF\",\"ON\"],\"ic\":\"mdi:tune-variant\"",
                 name, base, n, base, n);
-    LOAD_ENTITY("binary_sensor", "on", "\"name\":%s " TR("accesa", "on") "\",\"stat_t\":\"%s/load/%d\",\"dev_cla\":\"power\","
+    LOAD_ENTITY("binary_sensor", "on", "accesa", "\"name\":%s " TR("accesa", "on") "\",\"stat_t\":\"%s/load/%d\",\"dev_cla\":\"power\","
                 "\"val_tpl\":\"{{ 'ON' if value_json.on else 'OFF' }}\"", name, base, n);
-    LOAD_ENTITY("sensor", "state", "\"name\":%s " TR("stato", "state") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.state }}\","
+    LOAD_ENTITY("sensor", "state", "stato", "\"name\":%s " TR("stato", "state") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.state }}\","
                 "\"ic\":\"mdi:information-outline\"", name, base, n);
-    LOAD_ENTITY("sensor", "power", "\"name\":%s " TR("potenza", "power") "\",\"stat_t\":\"%s/load/%d\",\"unit_of_meas\":\"W\","
+    LOAD_ENTITY("sensor", "power", "potenza", "\"name\":%s " TR("potenza", "power") "\",\"stat_t\":\"%s/load/%d\",\"unit_of_meas\":\"W\","
                 "\"dev_cla\":\"power\",\"stat_cla\":\"measurement\",\"val_tpl\":\"{{ value_json.power }}\"", name, base, n);
-    LOAD_ENTITY("button", "remeasure", "\"name\":%s " TR("rimisura", "re-measure") "\",\"cmd_t\":\"%s/load/%d/forget\",\"pl_prs\":\"PRESS\","
+    LOAD_ENTITY("button", "remeasure", "rimisura", "\"name\":%s " TR("rimisura", "re-measure") "\",\"cmd_t\":\"%s/load/%d/forget\",\"pl_prs\":\"PRESS\","
                 "\"ic\":\"mdi:refresh\"", name, base, n);
-    LOAD_ENTITY("switch", "used", "\"name\":%s " TR("usata", "used") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ 'ON' if value_json.enabled else 'OFF' }}\","
+    LOAD_ENTITY("switch", "used", "usata", "\"name\":%s " TR("usata", "used") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ 'ON' if value_json.enabled else 'OFF' }}\","
                 "\"cmd_t\":\"%s/load/%d/enabled/set\",\"ent_cat\":\"config\",\"ic\":\"mdi:power-socket-eu\"", name, base, n, base, n);
-    LOAD_ENTITY("switch", "hidden", "\"name\":%s " TR("nascosta", "hidden") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ 'ON' if value_json.hidden else 'OFF' }}\","
+    LOAD_ENTITY("switch", "hidden", "nascosta", "\"name\":%s " TR("nascosta", "hidden") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ 'ON' if value_json.hidden else 'OFF' }}\","
                 "\"cmd_t\":\"%s/load/%d/hidden/set\",\"ent_cat\":\"config\",\"ic\":\"mdi:eye-off-outline\"", name, base, n, base, n);
-    LOAD_ENTITY("text", "name", "\"name\":%s " TR("nome", "name") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.name }}\","
+    LOAD_ENTITY("text", "name", "nome", "\"name\":%s " TR("nome", "name") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.name }}\","
                 "\"cmd_t\":\"%s/load/%d/name/set\",\"min\":1,\"max\":%d,\"ent_cat\":\"config\",\"ic\":\"mdi:rename\"",
                 name, base, n, base, n, LOAD_NAME_LEN - 1);
-    LOAD_ENTITY("number", "priority", "\"name\":%s " TR("priorità", "priority") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.priority }}\","
+    LOAD_ENTITY("number", "priority", "priorita", "\"name\":%s " TR("priorità", "priority") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.priority }}\","
                 "\"cmd_t\":\"%s/load/%d/priority/set\",\"min\":1,\"max\":%d,\"step\":1,\"mode\":\"box\",\"ent_cat\":\"config\","
                 "\"ic\":\"mdi:sort-numeric-ascending\"", name, base, n, base, n, LOAD_COUNT);
 #undef LOAD_ENTITY

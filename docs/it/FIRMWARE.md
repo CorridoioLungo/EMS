@@ -147,8 +147,11 @@ dispositivo *EMS KC868-A6*, con il link alla pagina web:
 | Blackout registrati | sensor | blackout nello storico (*diagnostica*) |
 
 Compaiono tutte e 6 le prese, anche quelle non usate, con il loro nome. Gli ID delle entità sono
-fissi (`select.ems_load1_mode`, `switch.ems_load1_used`, …, fino a `ems_load6_…`) e non cambiano
-quando una presa viene rinominata. La plancia pronta con tutte le prese è in
+fissi (`select.ems_kc868_a6_presa_1_modalita`, `switch.ems_kc868_a6_presa_1_usata`, …, fino a
+`…_presa_6_…`), uguali in italiano e in inglese e uguali a quelli della versione ESPHome
+([ESPHOME.md](ESPHOME.md)), e non cambiano quando una presa viene rinominata. Home Assistant li
+assegna quando l'entità compare la prima volta: chi aveva già il dispositivo con i vecchi ID
+(`select.ems_load1_mode`…) li tiene finché non lo rimuove dall'integrazione MQTT. La plancia pronta con tutte le prese è in
 [`tools/home_assistant`](../../tools/home_assistant). Il verso dei misuratori (`grid_sign`, `pv_sign`) si cambia solo dalla
 pagina web.
 

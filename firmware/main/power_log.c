@@ -98,7 +98,7 @@ uint32_t power_log_hb_decode(const uint8_t in[POWER_LOG_HB_LEN])
 /* ================================================================== */
 /* Parte ESP-IDF                                                      */
 /* ================================================================== */
-#ifdef ESP_PLATFORM
+#if defined(ESP_PLATFORM) && !defined(EMS_DRAW_ONLY)   /* EMS_DRAW_ONLY: solo il disegno (versione ESPHome) */
 #include <stdlib.h>
 #include <sys/time.h>
 #include "ds1307.h"

@@ -125,6 +125,7 @@ Impianto monofase. Pensato per un contratto da 3 kW; la soglia è un parametro.
 | Display: animazione e pagine | [DISPLAY](docs/it/DISPLAY.md) | [DISPLAY](docs/en/DISPLAY.md) |
 | Distinta componenti | [DISTINTA](docs/it/DISTINTA.md) | [BOM](docs/en/BOM.md) |
 | Firmware, compilazione, MQTT, anteprime | [FIRMWARE](docs/it/FIRMWARE.md) | [FIRMWARE](docs/en/FIRMWARE.md) |
+| Versione ESPHome con batteria | [ESPHOME](docs/it/ESPHOME.md) | [ESPHOME](docs/en/ESPHOME.md) |
 | Storia del progetto | | [CHANGELOG](docs/CHANGELOG.md) |
 
 Il firmware si compila in **italiano** (predefinito) o in **inglese**: display, pagine web, eventi
@@ -134,6 +135,7 @@ e nomi in Home Assistant ([come](docs/it/FIRMWARE.md#lingua-italiano-o-inglese))
 
 ```
 firmware/            progetto ESP-IDF (main/ = tutti i sorgenti)
+esphome/             versione ESPHome con batteria (vedi docs/it/ESPHOME.md)
 docs/it, docs/en     documentazione in italiano e in inglese
 docs/images          screenshot e animazioni del display
 tools/oled_preview   disegna le schermate dell'OLED sul PC (stesso codice C del firmware)

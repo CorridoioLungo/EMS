@@ -1,4 +1,5 @@
 .venv/
+.venv-esphome/
 *.lnk
 firmware/backup/
 

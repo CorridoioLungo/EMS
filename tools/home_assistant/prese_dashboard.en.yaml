@@ -45,30 +45,30 @@ views:
       - type: grid
         visibility:
           - condition: state
-            entity: switch.ems_load1_hidden
+            entity: switch.ems_kc868_a6_presa_1_nascosta
             state: "off"
         cards:
           - type: markdown
             text_only: true
-            content: "## {{ states('text.ems_load1_name') }}\nRelay 1 · priority {{ states('number.ems_load1_priority') | int(0) }}"
+            content: "## {{ states('text.ems_kc868_a6_presa_1_nome') }}\nRelay 1 · priority {{ states('number.ems_kc868_a6_presa_1_priorita') | int(0) }}"
           - type: tile
-            entity: sensor.ems_load1_state
+            entity: sensor.ems_kc868_a6_presa_1_stato
             name: State
             grid_options:
               columns: 6
           - type: tile
-            entity: sensor.ems_load1_power
+            entity: sensor.ems_kc868_a6_presa_1_potenza
             name: Power
             grid_options:
               columns: 6
           - type: tile
-            entity: select.ems_load1_mode
+            entity: select.ems_kc868_a6_presa_1_modalita
             name: Current mode
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load1_used
+                entity: switch.ems_kc868_a6_presa_1_usata
                 state: "on"
           - type: button
             name: Auto
@@ -78,7 +78,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load1_mode
+                entity_id: select.ems_kc868_a6_presa_1_modalita
               data:
                 option: AUTO
             grid_options:
@@ -86,7 +86,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load1_used
+                entity: switch.ems_kc868_a6_presa_1_usata
                 state: "on"
           - type: button
             name: "Off"
@@ -96,7 +96,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load1_mode
+                entity_id: select.ems_kc868_a6_presa_1_modalita
               data:
                 option: "OFF"
             grid_options:
@@ -104,7 +104,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load1_used
+                entity: switch.ems_kc868_a6_presa_1_usata
                 state: "on"
           - type: button
             name: "On"
@@ -114,7 +114,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load1_mode
+                entity_id: select.ems_kc868_a6_presa_1_modalita
               data:
                 option: "ON"
             grid_options:
@@ -122,20 +122,20 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load1_used
+                entity: switch.ems_kc868_a6_presa_1_usata
                 state: "on"
           - type: tile
-            entity: button.ems_load1_remeasure
+            entity: button.ems_kc868_a6_presa_1_rimisura
             name: Measure power again
             hide_state: true
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load1_used
+                entity: switch.ems_kc868_a6_presa_1_usata
                 state: "on"
           - type: tile
-            entity: switch.ems_load1_used
+            entity: switch.ems_kc868_a6_presa_1_usata
             name: "Outlet not used: tap to use it"
             hide_state: true
             tap_action:
@@ -144,35 +144,35 @@ views:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load1_used
+                entity: switch.ems_kc868_a6_presa_1_usata
                 state: "off"
       - type: grid
         visibility:
           - condition: state
-            entity: switch.ems_load2_hidden
+            entity: switch.ems_kc868_a6_presa_2_nascosta
             state: "off"
         cards:
           - type: markdown
             text_only: true
-            content: "## {{ states('text.ems_load2_name') }}\nRelay 2 · priority {{ states('number.ems_load2_priority') | int(0) }}"
+            content: "## {{ states('text.ems_kc868_a6_presa_2_nome') }}\nRelay 2 · priority {{ states('number.ems_kc868_a6_presa_2_priorita') | int(0) }}"
           - type: tile
-            entity: sensor.ems_load2_state
+            entity: sensor.ems_kc868_a6_presa_2_stato
             name: State
             grid_options:
               columns: 6
           - type: tile
-            entity: sensor.ems_load2_power
+            entity: sensor.ems_kc868_a6_presa_2_potenza
             name: Power
             grid_options:
               columns: 6
           - type: tile
-            entity: select.ems_load2_mode
+            entity: select.ems_kc868_a6_presa_2_modalita
             name: Current mode
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load2_used
+                entity: switch.ems_kc868_a6_presa_2_usata
                 state: "on"
           - type: button
             name: Auto
@@ -182,7 +182,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load2_mode
+                entity_id: select.ems_kc868_a6_presa_2_modalita
               data:
                 option: AUTO
             grid_options:
@@ -190,7 +190,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load2_used
+                entity: switch.ems_kc868_a6_presa_2_usata
                 state: "on"
           - type: button
             name: "Off"
@@ -200,7 +200,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load2_mode
+                entity_id: select.ems_kc868_a6_presa_2_modalita
               data:
                 option: "OFF"
             grid_options:
@@ -208,7 +208,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load2_used
+                entity: switch.ems_kc868_a6_presa_2_usata
                 state: "on"
           - type: button
             name: "On"
@@ -218,7 +218,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load2_mode
+                entity_id: select.ems_kc868_a6_presa_2_modalita
               data:
                 option: "ON"
             grid_options:
@@ -226,20 +226,20 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load2_used
+                entity: switch.ems_kc868_a6_presa_2_usata
                 state: "on"
           - type: tile
-            entity: button.ems_load2_remeasure
+            entity: button.ems_kc868_a6_presa_2_rimisura
             name: Measure power again
             hide_state: true
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load2_used
+                entity: switch.ems_kc868_a6_presa_2_usata
                 state: "on"
           - type: tile
-            entity: switch.ems_load2_used
+            entity: switch.ems_kc868_a6_presa_2_usata
             name: "Outlet not used: tap to use it"
             hide_state: true
             tap_action:
@@ -248,35 +248,35 @@ views:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load2_used
+                entity: switch.ems_kc868_a6_presa_2_usata
                 state: "off"
       - type: grid
         visibility:
           - condition: state
-            entity: switch.ems_load3_hidden
+            entity: switch.ems_kc868_a6_presa_3_nascosta
             state: "off"
         cards:
           - type: markdown
             text_only: true
-            content: "## {{ states('text.ems_load3_name') }}\nRelay 3 · priority {{ states('number.ems_load3_priority') | int(0) }}"
+            content: "## {{ states('text.ems_kc868_a6_presa_3_nome') }}\nRelay 3 · priority {{ states('number.ems_kc868_a6_presa_3_priorita') | int(0) }}"
           - type: tile
-            entity: sensor.ems_load3_state
+            entity: sensor.ems_kc868_a6_presa_3_stato
             name: State
             grid_options:
               columns: 6
           - type: tile
-            entity: sensor.ems_load3_power
+            entity: sensor.ems_kc868_a6_presa_3_potenza
             name: Power
             grid_options:
               columns: 6
           - type: tile
-            entity: select.ems_load3_mode
+            entity: select.ems_kc868_a6_presa_3_modalita
             name: Current mode
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load3_used
+                entity: switch.ems_kc868_a6_presa_3_usata
                 state: "on"
           - type: button
             name: Auto
@@ -286,7 +286,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load3_mode
+                entity_id: select.ems_kc868_a6_presa_3_modalita
               data:
                 option: AUTO
             grid_options:
@@ -294,7 +294,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load3_used
+                entity: switch.ems_kc868_a6_presa_3_usata
                 state: "on"
           - type: button
             name: "Off"
@@ -304,7 +304,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load3_mode
+                entity_id: select.ems_kc868_a6_presa_3_modalita
               data:
                 option: "OFF"
             grid_options:
@@ -312,7 +312,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load3_used
+                entity: switch.ems_kc868_a6_presa_3_usata
                 state: "on"
           - type: button
             name: "On"
@@ -322,7 +322,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load3_mode
+                entity_id: select.ems_kc868_a6_presa_3_modalita
               data:
                 option: "ON"
             grid_options:
@@ -330,20 +330,20 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load3_used
+                entity: switch.ems_kc868_a6_presa_3_usata
                 state: "on"
           - type: tile
-            entity: button.ems_load3_remeasure
+            entity: button.ems_kc868_a6_presa_3_rimisura
             name: Measure power again
             hide_state: true
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load3_used
+                entity: switch.ems_kc868_a6_presa_3_usata
                 state: "on"
           - type: tile
-            entity: switch.ems_load3_used
+            entity: switch.ems_kc868_a6_presa_3_usata
             name: "Outlet not used: tap to use it"
             hide_state: true
             tap_action:
@@ -352,35 +352,35 @@ views:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load3_used
+                entity: switch.ems_kc868_a6_presa_3_usata
                 state: "off"
       - type: grid
         visibility:
           - condition: state
-            entity: switch.ems_load4_hidden
+            entity: switch.ems_kc868_a6_presa_4_nascosta
             state: "off"
         cards:
           - type: markdown
             text_only: true
-            content: "## {{ states('text.ems_load4_name') }}\nRelay 4 · priority {{ states('number.ems_load4_priority') | int(0) }}"
+            content: "## {{ states('text.ems_kc868_a6_presa_4_nome') }}\nRelay 4 · priority {{ states('number.ems_kc868_a6_presa_4_priorita') | int(0) }}"
           - type: tile
-            entity: sensor.ems_load4_state
+            entity: sensor.ems_kc868_a6_presa_4_stato
             name: State
             grid_options:
               columns: 6
           - type: tile
-            entity: sensor.ems_load4_power
+            entity: sensor.ems_kc868_a6_presa_4_potenza
             name: Power
             grid_options:
               columns: 6
           - type: tile
-            entity: select.ems_load4_mode
+            entity: select.ems_kc868_a6_presa_4_modalita
             name: Current mode
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load4_used
+                entity: switch.ems_kc868_a6_presa_4_usata
                 state: "on"
           - type: button
             name: Auto
@@ -390,7 +390,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load4_mode
+                entity_id: select.ems_kc868_a6_presa_4_modalita
               data:
                 option: AUTO
             grid_options:
@@ -398,7 +398,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load4_used
+                entity: switch.ems_kc868_a6_presa_4_usata
                 state: "on"
           - type: button
             name: "Off"
@@ -408,7 +408,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load4_mode
+                entity_id: select.ems_kc868_a6_presa_4_modalita
               data:
                 option: "OFF"
             grid_options:
@@ -416,7 +416,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load4_used
+                entity: switch.ems_kc868_a6_presa_4_usata
                 state: "on"
           - type: button
             name: "On"
@@ -426,7 +426,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load4_mode
+                entity_id: select.ems_kc868_a6_presa_4_modalita
               data:
                 option: "ON"
             grid_options:
@@ -434,20 +434,20 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load4_used
+                entity: switch.ems_kc868_a6_presa_4_usata
                 state: "on"
           - type: tile
-            entity: button.ems_load4_remeasure
+            entity: button.ems_kc868_a6_presa_4_rimisura
             name: Measure power again
             hide_state: true
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load4_used
+                entity: switch.ems_kc868_a6_presa_4_usata
                 state: "on"
           - type: tile
-            entity: switch.ems_load4_used
+            entity: switch.ems_kc868_a6_presa_4_usata
             name: "Outlet not used: tap to use it"
             hide_state: true
             tap_action:
@@ -456,35 +456,35 @@ views:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load4_used
+                entity: switch.ems_kc868_a6_presa_4_usata
                 state: "off"
       - type: grid
         visibility:
           - condition: state
-            entity: switch.ems_load5_hidden
+            entity: switch.ems_kc868_a6_presa_5_nascosta
             state: "off"
         cards:
           - type: markdown
             text_only: true
-            content: "## {{ states('text.ems_load5_name') }}\nRelay 5 · priority {{ states('number.ems_load5_priority') | int(0) }}"
+            content: "## {{ states('text.ems_kc868_a6_presa_5_nome') }}\nRelay 5 · priority {{ states('number.ems_kc868_a6_presa_5_priorita') | int(0) }}"
           - type: tile
-            entity: sensor.ems_load5_state
+            entity: sensor.ems_kc868_a6_presa_5_stato
             name: State
             grid_options:
               columns: 6
           - type: tile
-            entity: sensor.ems_load5_power
+            entity: sensor.ems_kc868_a6_presa_5_potenza
             name: Power
             grid_options:
               columns: 6
           - type: tile
-            entity: select.ems_load5_mode
+            entity: select.ems_kc868_a6_presa_5_modalita
             name: Current mode
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load5_used
+                entity: switch.ems_kc868_a6_presa_5_usata
                 state: "on"
           - type: button
             name: Auto
@@ -494,7 +494,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load5_mode
+                entity_id: select.ems_kc868_a6_presa_5_modalita
               data:
                 option: AUTO
             grid_options:
@@ -502,7 +502,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load5_used
+                entity: switch.ems_kc868_a6_presa_5_usata
                 state: "on"
           - type: button
             name: "Off"
@@ -512,7 +512,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load5_mode
+                entity_id: select.ems_kc868_a6_presa_5_modalita
               data:
                 option: "OFF"
             grid_options:
@@ -520,7 +520,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load5_used
+                entity: switch.ems_kc868_a6_presa_5_usata
                 state: "on"
           - type: button
             name: "On"
@@ -530,7 +530,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load5_mode
+                entity_id: select.ems_kc868_a6_presa_5_modalita
               data:
                 option: "ON"
             grid_options:
@@ -538,20 +538,20 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load5_used
+                entity: switch.ems_kc868_a6_presa_5_usata
                 state: "on"
           - type: tile
-            entity: button.ems_load5_remeasure
+            entity: button.ems_kc868_a6_presa_5_rimisura
             name: Measure power again
             hide_state: true
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load5_used
+                entity: switch.ems_kc868_a6_presa_5_usata
                 state: "on"
           - type: tile
-            entity: switch.ems_load5_used
+            entity: switch.ems_kc868_a6_presa_5_usata
             name: "Outlet not used: tap to use it"
             hide_state: true
             tap_action:
@@ -560,35 +560,35 @@ views:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load5_used
+                entity: switch.ems_kc868_a6_presa_5_usata
                 state: "off"
       - type: grid
         visibility:
           - condition: state
-            entity: switch.ems_load6_hidden
+            entity: switch.ems_kc868_a6_presa_6_nascosta
             state: "off"
         cards:
           - type: markdown
             text_only: true
-            content: "## {{ states('text.ems_load6_name') }}\nRelay 6 · priority {{ states('number.ems_load6_priority') | int(0) }}"
+            content: "## {{ states('text.ems_kc868_a6_presa_6_nome') }}\nRelay 6 · priority {{ states('number.ems_kc868_a6_presa_6_priorita') | int(0) }}"
           - type: tile
-            entity: sensor.ems_load6_state
+            entity: sensor.ems_kc868_a6_presa_6_stato
             name: State
             grid_options:
               columns: 6
           - type: tile
-            entity: sensor.ems_load6_power
+            entity: sensor.ems_kc868_a6_presa_6_potenza
             name: Power
             grid_options:
               columns: 6
           - type: tile
-            entity: select.ems_load6_mode
+            entity: select.ems_kc868_a6_presa_6_modalita
             name: Current mode
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load6_used
+                entity: switch.ems_kc868_a6_presa_6_usata
                 state: "on"
           - type: button
             name: Auto
@@ -598,7 +598,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load6_mode
+                entity_id: select.ems_kc868_a6_presa_6_modalita
               data:
                 option: AUTO
             grid_options:
@@ -606,7 +606,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load6_used
+                entity: switch.ems_kc868_a6_presa_6_usata
                 state: "on"
           - type: button
             name: "Off"
@@ -616,7 +616,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load6_mode
+                entity_id: select.ems_kc868_a6_presa_6_modalita
               data:
                 option: "OFF"
             grid_options:
@@ -624,7 +624,7 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load6_used
+                entity: switch.ems_kc868_a6_presa_6_usata
                 state: "on"
           - type: button
             name: "On"
@@ -634,7 +634,7 @@ views:
               action: perform-action
               perform_action: select.select_option
               target:
-                entity_id: select.ems_load6_mode
+                entity_id: select.ems_kc868_a6_presa_6_modalita
               data:
                 option: "ON"
             grid_options:
@@ -642,20 +642,20 @@ views:
               rows: 2
             visibility:
               - condition: state
-                entity: switch.ems_load6_used
+                entity: switch.ems_kc868_a6_presa_6_usata
                 state: "on"
           - type: tile
-            entity: button.ems_load6_remeasure
+            entity: button.ems_kc868_a6_presa_6_rimisura
             name: Measure power again
             hide_state: true
             grid_options:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load6_used
+                entity: switch.ems_kc868_a6_presa_6_usata
                 state: "on"
           - type: tile
-            entity: switch.ems_load6_used
+            entity: switch.ems_kc868_a6_presa_6_usata
             name: "Outlet not used: tap to use it"
             hide_state: true
             tap_action:
@@ -664,7 +664,7 @@ views:
               columns: 12
             visibility:
               - condition: state
-                entity: switch.ems_load6_used
+                entity: switch.ems_kc868_a6_presa_6_usata
                 state: "off"
       - type: grid
         column_span: 3
@@ -679,13 +679,13 @@ views:
             grid_options:
               columns: 12
             entities:
-              - entity: text.ems_load1_name
+              - entity: text.ems_kc868_a6_presa_1_nome
                 name: Name
-              - entity: switch.ems_load1_used
+              - entity: switch.ems_kc868_a6_presa_1_usata
                 name: Used
-              - entity: switch.ems_load1_hidden
+              - entity: switch.ems_kc868_a6_presa_1_nascosta
                 name: Hide in the dashboard
-              - entity: number.ems_load1_priority
+              - entity: number.ems_kc868_a6_presa_1_priorita
                 name: Priority (1 = most important)
           - type: entities
             title: Outlet 2 (relay 2)
@@ -694,13 +694,13 @@ views:
             grid_options:
               columns: 12
             entities:
-              - entity: text.ems_load2_name
+              - entity: text.ems_kc868_a6_presa_2_nome
                 name: Name
-              - entity: switch.ems_load2_used
+              - entity: switch.ems_kc868_a6_presa_2_usata
                 name: Used
-              - entity: switch.ems_load2_hidden
+              - entity: switch.ems_kc868_a6_presa_2_nascosta
                 name: Hide in the dashboard
-              - entity: number.ems_load2_priority
+              - entity: number.ems_kc868_a6_presa_2_priorita
                 name: Priority (1 = most important)
           - type: entities
             title: Outlet 3 (relay 3)
@@ -709,13 +709,13 @@ views:
             grid_options:
               columns: 12
             entities:
-              - entity: text.ems_load3_name
+              - entity: text.ems_kc868_a6_presa_3_nome
                 name: Name
-              - entity: switch.ems_load3_used
+              - entity: switch.ems_kc868_a6_presa_3_usata
                 name: Used
-              - entity: switch.ems_load3_hidden
+              - entity: switch.ems_kc868_a6_presa_3_nascosta
                 name: Hide in the dashboard
-              - entity: number.ems_load3_priority
+              - entity: number.ems_kc868_a6_presa_3_priorita
                 name: Priority (1 = most important)
           - type: entities
             title: Outlet 4 (relay 4)
@@ -724,13 +724,13 @@ views:
             grid_options:
               columns: 12
             entities:
-              - entity: text.ems_load4_name
+              - entity: text.ems_kc868_a6_presa_4_nome
                 name: Name
-              - entity: switch.ems_load4_used
+              - entity: switch.ems_kc868_a6_presa_4_usata
                 name: Used
-              - entity: switch.ems_load4_hidden
+              - entity: switch.ems_kc868_a6_presa_4_nascosta
                 name: Hide in the dashboard
-              - entity: number.ems_load4_priority
+              - entity: number.ems_kc868_a6_presa_4_priorita
                 name: Priority (1 = most important)
           - type: entities
             title: Outlet 5 (relay 5)
@@ -739,13 +739,13 @@ views:
             grid_options:
               columns: 12
             entities:
-              - entity: text.ems_load5_name
+              - entity: text.ems_kc868_a6_presa_5_nome
                 name: Name
-              - entity: switch.ems_load5_used
+              - entity: switch.ems_kc868_a6_presa_5_usata
                 name: Used
-              - entity: switch.ems_load5_hidden
+              - entity: switch.ems_kc868_a6_presa_5_nascosta
                 name: Hide in the dashboard
-              - entity: number.ems_load5_priority
+              - entity: number.ems_kc868_a6_presa_5_priorita
                 name: Priority (1 = most important)
           - type: entities
             title: Outlet 6 (relay 6)
@@ -754,11 +754,40 @@ views:
             grid_options:
               columns: 12
             entities:
-              - entity: text.ems_load6_name
+              - entity: text.ems_kc868_a6_presa_6_nome
                 name: Name
-              - entity: switch.ems_load6_used
+              - entity: switch.ems_kc868_a6_presa_6_usata
                 name: Used
-              - entity: switch.ems_load6_hidden
+              - entity: switch.ems_kc868_a6_presa_6_nascosta
                 name: Hide in the dashboard
-              - entity: number.ems_load6_priority
+              - entity: number.ems_kc868_a6_presa_6_priorita
                 name: Priority (1 = most important)
+  - title: Energy
+    path: energia
+    icon: "mdi:lightning-bolt"
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - type: energy-date-selection
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: energy-distribution
+            link_dashboard: true
+            grid_options:
+              columns: full
+          - type: energy-sources-table
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: energy-usage-graph
+            grid_options:
+              columns: full
+          - type: energy-solar-graph
+            grid_options:
+              columns: full

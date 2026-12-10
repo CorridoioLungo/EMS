@@ -5,6 +5,35 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### ESPHome version with a battery
+- New `esphome/` folder: a second firmware built with ESPHome, next to the ESP-IDF one (which stays
+  the main version). A C++ external component (`components/ems`) ports the meter reading (Modbus
+  RTU, non-blocking, SDM120M / DAC1100 V2 recognised by itself) and the whole outlet logic of
+  `controller.c`; entities, parameters and the 6 outlets are ESPHome template entities saved on the
+  board, shown in Home Assistant through the native API. Entity names in Italian or English
+  (`lang/`). Tested on the board: DAC1100 recognised, the 6 relays switched from Home Assistant.
+- Same OLED as the ESP-IDF firmware: the `ems_oled` component builds identical copies of
+  `ui_pages.c`, `boot_anim.c` and `power_log.c` (`tools/esphome_sync.py`, checked at every build)
+  with the new `EMS_DRAW_ONLY` switch, and sends only the changed columns in chunks of at most
+  12 ms. The service shown in the boot animation and on the device page is a parameter: MQTT in
+  the ESP-IDF firmware, HA (API) in the ESPHome one.
+- Optional battery, read from two Home Assistant sensors (SOC and power): the battery is charged
+  first; above a SOC threshold (with hysteresis) its charging power counts as surplus for the
+  outlets; discharging always counts as import, so outlets never drain it. House load used to
+  measure outlets subtracts the battery power.
+- Docs: `docs/it/ESPHOME.md`, `docs/en/ESPHOME.md`.
+
+### One "Prese" dashboard for both firmwares, Energy view
+- The outlet entities of the ESP-IDF firmware get the entity IDs Home Assistant gives to the
+  ESPHome version (`select.ems_kc868_a6_presa_1_modalita` instead of `select.ems_load1_mode`), in
+  both languages; unique IDs are unchanged. The same dashboard now works with both firmwares; only
+  the ESPHome version built in English needs `prese_dashboard.esphome.en.yaml`. An existing Home
+  Assistant keeps the old IDs until the device is removed from the MQTT integration.
+- `gen_dashboard.py --device <prefix>` writes the dashboard for other entity IDs of the ESPHome
+  version: Home Assistant puts the area in them when one is picked while adding the device.
+- New *Energia / Energy* view with the Energy dashboard cards; how to set up the Energy dashboard is
+  in `tools/home_assistant/README.md`.
+
 ### Outlets and energy in Home Assistant
 - All 6 outlets are published to Home Assistant, also unused ones, with new controls: *used*,
   *hidden* (for the dashboard only), *name* and *priority*. Entity IDs are fixed

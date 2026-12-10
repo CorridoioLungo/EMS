@@ -216,7 +216,12 @@ static const uint8_t font5x7[][5] = {
     {0x61,0x51,0x49,0x45,0x43}, /* Z */
 };
 
-static const char *const stage_label[3] = { TR("MISURE", "METERS"), "WIFI", "MQTT" };
+static const char *stage_label[3] = { TR("MISURE", "METERS"), "WIFI", "MQTT" };
+
+void boot_anim_set_service_label(const char *label)
+{
+    stage_label[BOOT_STAGE_MQTT] = label;
+}
 
 /* ------------------------------------------------------------------ */
 /* Primitive (formato SSD1306: fb[pagina*128 + x], bit y%8)           */
@@ -444,7 +449,7 @@ bool boot_anim_step(boot_anim_t *a, const boot_stage_t stage[3],
 /* ================================================================== */
 /* Parte ESP-IDF                                                      */
 /* ================================================================== */
-#ifdef ESP_PLATFORM
+#if defined(ESP_PLATFORM) && !defined(EMS_DRAW_ONLY)   /* EMS_DRAW_ONLY: solo il disegno (versione ESPHome) */
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/semphr.h"

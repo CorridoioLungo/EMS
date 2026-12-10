@@ -1,0 +1,795 @@
+# "Outlets" dashboard for Home Assistant (EMS KC868-A6).
+# Settings -> Dashboards -> Add dashboard -> New dashboard from scratch; open it,
+# pencil -> three-dot menu -> Raw configuration editor, paste everything and save.
+# Only for the ESPHome version built in English (lang/en.yaml): its entity IDs come from
+# the English names. Both firmwares in Italian, or the ESP-IDF one: prese_dashboard.en.yaml.
+title: Outlets
+views:
+  - title: Outlets
+    path: prese
+    icon: "mdi:power-socket-eu"
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: System
+            heading_style: title
+          - type: tile
+            entity: sensor.ems_kc868_a6_state
+            name: State
+            grid_options:
+              columns: 12
+          - type: tile
+            entity: sensor.ems_kc868_a6_grid_power
+            name: Grid
+            vertical: true
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.ems_kc868_a6_pv_power
+            name: PV
+            vertical: true
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.ems_kc868_a6_house_load
+            name: House
+            vertical: true
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.ems_kc868_a6_last_event
+            name: Last event
+            grid_options:
+              columns: 12
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_kc868_a6_outlet_1_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_kc868_a6_outlet_1_name') }}\nRelay 1 · priority {{ states('number.ems_kc868_a6_outlet_1_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_1_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_1_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_kc868_a6_outlet_1_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_1_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_1_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_1_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_1_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_1_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_1_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_1_used
+                state: "on"
+          - type: tile
+            entity: button.ems_kc868_a6_outlet_1_re_measure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_1_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_kc868_a6_outlet_1_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_1_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_kc868_a6_outlet_2_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_kc868_a6_outlet_2_name') }}\nRelay 2 · priority {{ states('number.ems_kc868_a6_outlet_2_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_2_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_2_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_kc868_a6_outlet_2_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_2_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_2_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_2_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_2_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_2_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_2_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_2_used
+                state: "on"
+          - type: tile
+            entity: button.ems_kc868_a6_outlet_2_re_measure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_2_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_kc868_a6_outlet_2_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_2_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_kc868_a6_outlet_3_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_kc868_a6_outlet_3_name') }}\nRelay 3 · priority {{ states('number.ems_kc868_a6_outlet_3_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_3_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_3_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_kc868_a6_outlet_3_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_3_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_3_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_3_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_3_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_3_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_3_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_3_used
+                state: "on"
+          - type: tile
+            entity: button.ems_kc868_a6_outlet_3_re_measure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_3_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_kc868_a6_outlet_3_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_3_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_kc868_a6_outlet_4_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_kc868_a6_outlet_4_name') }}\nRelay 4 · priority {{ states('number.ems_kc868_a6_outlet_4_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_4_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_4_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_kc868_a6_outlet_4_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_4_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_4_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_4_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_4_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_4_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_4_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_4_used
+                state: "on"
+          - type: tile
+            entity: button.ems_kc868_a6_outlet_4_re_measure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_4_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_kc868_a6_outlet_4_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_4_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_kc868_a6_outlet_5_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_kc868_a6_outlet_5_name') }}\nRelay 5 · priority {{ states('number.ems_kc868_a6_outlet_5_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_5_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_5_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_kc868_a6_outlet_5_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_5_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_5_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_5_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_5_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_5_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_5_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_5_used
+                state: "on"
+          - type: tile
+            entity: button.ems_kc868_a6_outlet_5_re_measure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_5_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_kc868_a6_outlet_5_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_5_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_kc868_a6_outlet_6_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_kc868_a6_outlet_6_name') }}\nRelay 6 · priority {{ states('number.ems_kc868_a6_outlet_6_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_6_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_6_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_kc868_a6_outlet_6_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_6_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_6_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_6_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_6_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_6_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_6_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_6_used
+                state: "on"
+          - type: tile
+            entity: button.ems_kc868_a6_outlet_6_re_measure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_6_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_kc868_a6_outlet_6_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_6_used
+                state: "off"
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Outlet settings
+            heading_style: title
+          - type: entities
+            title: Outlet 1 (relay 1)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_kc868_a6_outlet_1_name
+                name: Name
+              - entity: switch.ems_kc868_a6_outlet_1_used
+                name: Used
+              - entity: switch.ems_kc868_a6_outlet_1_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_kc868_a6_outlet_1_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 2 (relay 2)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_kc868_a6_outlet_2_name
+                name: Name
+              - entity: switch.ems_kc868_a6_outlet_2_used
+                name: Used
+              - entity: switch.ems_kc868_a6_outlet_2_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_kc868_a6_outlet_2_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 3 (relay 3)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_kc868_a6_outlet_3_name
+                name: Name
+              - entity: switch.ems_kc868_a6_outlet_3_used
+                name: Used
+              - entity: switch.ems_kc868_a6_outlet_3_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_kc868_a6_outlet_3_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 4 (relay 4)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_kc868_a6_outlet_4_name
+                name: Name
+              - entity: switch.ems_kc868_a6_outlet_4_used
+                name: Used
+              - entity: switch.ems_kc868_a6_outlet_4_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_kc868_a6_outlet_4_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 5 (relay 5)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_kc868_a6_outlet_5_name
+                name: Name
+              - entity: switch.ems_kc868_a6_outlet_5_used
+                name: Used
+              - entity: switch.ems_kc868_a6_outlet_5_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_kc868_a6_outlet_5_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 6 (relay 6)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_kc868_a6_outlet_6_name
+                name: Name
+              - entity: switch.ems_kc868_a6_outlet_6_used
+                name: Used
+              - entity: switch.ems_kc868_a6_outlet_6_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_kc868_a6_outlet_6_priority
+                name: Priority (1 = most important)
+  - title: Energy
+    path: energia
+    icon: "mdi:lightning-bolt"
+    type: sections
+    max_columns: 2
+    sections:
+      - type: grid
+        column_span: 2
+        cards:
+          - type: energy-date-selection
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: energy-distribution
+            link_dashboard: true
+            grid_options:
+              columns: full
+          - type: energy-sources-table
+            grid_options:
+              columns: full
+      - type: grid
+        cards:
+          - type: energy-usage-graph
+            grid_options:
+              columns: full
+          - type: energy-solar-graph
+            grid_options:
+              columns: full

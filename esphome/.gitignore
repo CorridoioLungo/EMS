@@ -1,0 +1,6 @@
+# Credenziali: mai pubblicate
+secrets.yaml
+# File generati da ESPHome
+.esphome/
+/.pioenvs/
+/.piolibdeps/

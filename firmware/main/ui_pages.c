@@ -423,6 +423,7 @@ static void page_info(uint8_t *fb, const ui_data_t *d)
     char s[32], t[16];
     int mqtt_bad = d->mqtt_configured && !d->mqtt_ok;
     int all_ok = d->measure_ok && d->wifi_ok && !mqtt_bad;
+    const char *svc = d->svc ? d->svc : "MQTT";
 
     fill_rect(fb, 0, 0, UI_W - 1, 10, 1);
     text(fb, 2, 2, TR("DISPOSITIVO", "DEVICE"), 0);
@@ -439,8 +440,8 @@ static void page_info(uint8_t *fb, const ui_data_t *d)
     snprintf(s, sizeof s, TR("Acceso da %s", "Uptime %s"), t);
     text(fb, 2, 31, s, 1);
 
-    snprintf(s, sizeof s, TR("Misure %s  MQTT %s", "Meters %s  MQTT %s"),
-             d->sim ? "SIM" : d->measure_ok ? "OK" : "NO",
+    snprintf(s, sizeof s, TR("Misure %s  %s %s", "Meters %s  %s %s"),
+             d->sim ? "SIM" : d->measure_ok ? "OK" : "NO", svc,
              !d->mqtt_configured ? "--" : d->mqtt_ok ? "OK" : "NO");
     text(fb, 2, 40, s, 1);
 
@@ -450,7 +451,7 @@ static void page_info(uint8_t *fb, const ui_data_t *d)
         int n = snprintf(s, sizeof s, TR("Controlla:", "Check:"));
         if (!d->measure_ok) n += snprintf(s + n, sizeof s - n, TR(" Misure", " Meters"));
         if (!d->wifi_ok)    n += snprintf(s + n, sizeof s - n, " WiFi");
-        if (mqtt_bad)       n += snprintf(s + n, sizeof s - n, " MQTT");
+        if (mqtt_bad)       n += snprintf(s + n, sizeof s - n, " %s", svc);
     }
     text(fb, 2, 49, s, 1);
 }
@@ -935,7 +936,7 @@ void ui_pages_step(ui_pages_t *ui, const ui_data_t *d, uint8_t fb[UI_FB_SIZE])
 /* ================================================================== */
 /* Parte ESP-IDF                                                      */
 /* ================================================================== */
-#ifdef ESP_PLATFORM
+#if defined(ESP_PLATFORM) && !defined(EMS_DRAW_ONLY)   /* EMS_DRAW_ONLY: solo il disegno (versione ESPHome) */
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "esp_log.h"

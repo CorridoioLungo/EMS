@@ -122,6 +122,7 @@ Single phase. Built for a 3 kW contract; the threshold is a parameter.
 | Display: animation and pages | [DISPLAY](docs/en/DISPLAY.md) | [DISPLAY](docs/it/DISPLAY.md) |
 | Bill of materials | [BOM](docs/en/BOM.md) | [DISTINTA](docs/it/DISTINTA.md) |
 | Firmware, build, MQTT, preview tools | [FIRMWARE](docs/en/FIRMWARE.md) | [FIRMWARE](docs/it/FIRMWARE.md) |
+| ESPHome version with battery | [ESPHOME](docs/en/ESPHOME.md) | [ESPHOME](docs/it/ESPHOME.md) |
 | History | [CHANGELOG](docs/CHANGELOG.md) | |
 
 The firmware can be built in **Italian** (default) or **English**: display, web pages, events and
@@ -132,6 +133,7 @@ shows the Italian screens and translates every label; the comments in the source
 
 ```
 firmware/            ESP-IDF project (main/ = all the sources)
+esphome/             ESPHome version with battery (see docs/en/ESPHOME.md)
 docs/en, docs/it     documentation in English and Italian
 docs/images          screenshots and OLED animations
 tools/oled_preview   render the OLED screens on a PC (same C code as the firmware)

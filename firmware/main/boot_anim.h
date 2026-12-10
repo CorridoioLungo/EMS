@@ -45,10 +45,12 @@ typedef struct {
  * schermo va invertito. Ritorna false quando l'animazione e' finita.
  */
 void boot_anim_init(boot_anim_t *a);
+/* Nome della terza fase: "MQTT" (default) o, nella versione ESPHome, "HA". */
+void boot_anim_set_service_label(const char *label);
 bool boot_anim_step(boot_anim_t *a, const boot_stage_t stage[3],
                     uint8_t fb[BOOT_ANIM_FB_SIZE], bool *invert);
 
-#ifdef ESP_PLATFORM
+#if defined(ESP_PLATFORM) && !defined(EMS_DRAW_ONLY)   /* EMS_DRAW_ONLY: solo il disegno (versione ESPHome) */
 /* Avvia l'animazione in un task separato: il resto dell'avvio prosegue. */
 void boot_anim_start(void);
 /* Comunica l'esito di una fase (BOOT_STAGE_MEASURE / _WIFI / _MQTT).
