@@ -35,6 +35,7 @@ typedef struct {
     learn_state_t learn;
     int since_s;           // da quanto è nello stato attuale (-1 mai commutata)
     int last_delta_w;      // ultima variazione misurata all'accensione
+    int wait_on_s;         // spenta da meno di min_off_s: secondi prima che possa riaccendersi (0 = pronta)
 } load_status_t;
 
 #define CONTROLLER_LOG_LEN 12

@@ -36,7 +36,7 @@ Saved in NVS (they survive reboots and firmware updates). Their role is explaine
 | Soglia prelievo spegnimento | `off_import_w` | 100 W | import above which an outlet is switched off |
 | Ritardo spegnimento | `off_delay_s` | 30 s | how long the import must last before switching off |
 | Minimo acceso | `min_on_s` | 300 s | minimum on time |
-| Minimo spento | `min_off_s` | 300 s | minimum off time |
+| Minimo spento | `min_off_s` | 300 s | minimum off time, also in ON mode: meanwhile the state reads "spenta, pronta tra N min" (*off, ready in N min*) |
 | Distacco immediato oltre | `shed_w` | 2900 W | import above which an outlet is cut at once (3 kW meter) |
 | Riprova presa che non assorbe dopo | `idle_retry_s` | 1800 s | wait before retrying an outlet that drew nothing |
 | Surplus minimo per provare una presa nuova | `probe_min_w` | 200 W | minimum surplus to try an outlet never measured |

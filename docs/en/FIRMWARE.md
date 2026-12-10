@@ -133,7 +133,7 @@ appears by itself, with a link to the web page:
 | Distacco, Problema misure | binary_sensor | load shedding in progress; meters not read |
 | *&lt;outlet&gt;* modalità | select | AUTO / OFF / ON, changes the outlet mode |
 | *&lt;outlet&gt;* accesa | binary_sensor | relay closed |
-| *&lt;outlet&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta |
+| *&lt;outlet&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta, spenta, pronta tra N min (minimum off time) |
 | *&lt;outlet&gt;* potenza | sensor, W | measured power, 0 until measured |
 | *&lt;outlet&gt;* rimisura | button | forgets the measured power |
 | *&lt;outlet&gt;* usata | switch | same as *Used* on the web page (*configuration*) |

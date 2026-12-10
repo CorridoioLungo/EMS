@@ -48,7 +48,7 @@ on the current one.
 |---|---|---|
 | **Flows** | PV, grid and house icons in circles, joined by lines. A dotted line is idle; a solid line with moving "packets" shows the direction of the flow. Under each icon the power, rounded to 100 W. The ring is doubled when the node is part of a flow. `SIM` at the top left when simulation is on. Export is shown with `+` (a gain), import with `-` (`UI_GRID_SHOW_GAIN` in `ui_pages.h`) | 8 s |
 | **Prese** (*outlets*) | 6 rounded squares with their number. Filled = on (measured power below). Empty = off (`OFF`), or `NA` if it draws nothing. Blinking = `PROVA` (being measured). Dotted border = outlet not used | 5 s |
-| **Presa n** | One page for each used outlet: name, learned power, ON/OFF/PROVA/NA badge, how long it has been on or off, priority and mode, last measured change (or "Riprovo tra…", *retry in…*, if it draws nothing) | 4 s each |
+| **Presa n** | One page for each used outlet: name, learned power, ON/OFF/PROVA/NA badge, how long it has been on or off, priority and mode, last measured change (or "Riprovo tra…", *retry in…*, if it draws nothing; "Pronta tra…", *ready in…*, until the minimum off time has passed) | 4 s each |
 | **BLACKOUT** | only if there is at least one outage: the last 4 ("07/12 01:04  2h10m": start and duration; "?? fino …" if the start is unknown) and the clock state at the bottom | 5 s |
 | **Dispositivo** (*device*) | IP, WiFi network and signal, uptime, state of meters and MQTT, and at the bottom "Tutto OK" (*all OK*) or "Controlla: …" (*check: …*) | 5 s |
 

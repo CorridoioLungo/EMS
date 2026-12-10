@@ -198,6 +198,7 @@ class EmsComponent : public Component, public uart::UARTDevice {
   void update_learning_(float ref, bool ref_ok, const int order[LOAD_COUNT], float grid_now);
   int lowest_priority_on_(const int order[LOAD_COUNT], bool auto_only, int min_on_s) const;
   bool off_long_enough_(int i) const;
+  int wait_on_s_(int i) const;
   float recent_median_(int k) const;
   int secs_since_(uint32_t t) const { return (int) ((millis() - t) / 1000); }
   int param_(int i) const;

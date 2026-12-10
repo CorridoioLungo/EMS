@@ -5,6 +5,12 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### Minimum off time shown
+- An outlet switched off stays off for *Minimo spento* (300 s) even in ON mode; until then its state
+  reads "spenta, pronta tra N min" (*off, ready in N min*) in Home Assistant, the web page (ESP-IDF)
+  and on the outlet's display page ("Pronta tra…"), in both firmwares. Before, it just read
+  "spenta" and a manual ON looked ignored.
+
 ### ESPHome version with a battery
 - New `esphome/` folder: a second firmware built with ESPHome, next to the ESP-IDF one (which stays
   the main version). A C++ external component (`components/ems`) ports the meter reading (Modbus

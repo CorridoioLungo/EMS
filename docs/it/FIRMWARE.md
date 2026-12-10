@@ -133,7 +133,7 @@ dispositivo *EMS KC868-A6*, con il link alla pagina web:
 | Distacco, Problema misure | binary_sensor | distacco in corso; misuratori non letti |
 | *&lt;presa&gt;* modalità | select | AUTO / OFF / ON, cambia la modalità della presa |
 | *&lt;presa&gt;* accesa | binary_sensor | relè chiuso |
-| *&lt;presa&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta |
+| *&lt;presa&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta, spenta, pronta tra N min (minimo spento) |
 | *&lt;presa&gt;* potenza | sensor, W | potenza misurata, 0 finché non è misurata |
 | *&lt;presa&gt;* rimisura | button | dimentica la potenza misurata |
 | *&lt;presa&gt;* usata | switch | come *Usata* della pagina web (*configurazione*) |

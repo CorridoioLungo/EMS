@@ -438,6 +438,13 @@ int EmsComponent::lowest_priority_on_(const int order[LOAD_COUNT], bool auto_onl
   return -1;
 }
 
+// Spenta da meno di min_off_s: secondi prima che possa riaccendersi (0 = pronta)
+int EmsComponent::wait_on_s_(int i) const {
+  if (rt_[i].on || !rt_[i].ever_switched) return 0;
+  int wait = param_(P_MIN_OFF_S) - secs_since_(rt_[i].changed_ms);
+  return wait > 0 ? wait : 0;
+}
+
 bool EmsComponent::off_long_enough_(int i) const {
   return !rt_[i].ever_switched || secs_since_(rt_[i].changed_ms) >= param_(P_MIN_OFF_S);
 }
@@ -722,6 +729,10 @@ void EmsComponent::publish_() {
     else if (b.idle)
       snprintf(st, sizeof(st), tr("non assorbe, riprovo tra %d min", "not drawing, retry in %d min"),
                (int) ((b.idle_until_ms - millis()) / 60000) + 1);
+    else if (wait_on_s_(i) >= 60)   // minimo spento, in minuti per eccesso: il testo cambia una volta al minuto
+      snprintf(st, sizeof(st), tr("spenta, pronta tra %d min", "off, ready in %d min"), (wait_on_s_(i) + 59) / 60);
+    else if (wait_on_s_(i) > 0)
+      snprintf(st, sizeof(st), "%s", tr("spenta, pronta tra meno di 1 min", "off, ready in under 1 min"));
     else
       snprintf(st, sizeof(st), "%s", b.on ? tr("accesa", "on") : tr("spenta", "off"));
     pub(loads_[i].state, std::string(st));

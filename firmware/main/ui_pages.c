@@ -409,6 +409,10 @@ static void page_load(uint8_t *fb, const ui_data_t *d, int i, int frame)
         fmt_dur(t, sizeof t, l->idle_remaining_s > 0 ? l->idle_remaining_s : 0);
         snprintf(s, sizeof s, TR("Riprovo tra %s", "Retry in %s"), t);
         text(fb, 2, 48, s, 1);
+    } else if (!l->on && l->wait_on_s > 0) {   /* minimo spento: non si riaccende prima */
+        fmt_dur(t, sizeof t, l->wait_on_s);
+        snprintf(s, sizeof s, TR("Pronta tra %s", "Ready in %s"), t);
+        text(fb, 2, 48, s, 1);
     } else if (l->last_delta_w) {
         snprintf(s, sizeof s, TR("Ultima misura %+dW", "Last test %+dW"), l->last_delta_w);
         text(fb, 2, 48, s, 1);
@@ -991,6 +995,7 @@ static void collect(ui_data_t *d)
         l->since_s = s->since_s;
         l->last_delta_w = s->last_delta_w;
         l->learn = s->learn;
+        l->wait_on_s = s->wait_on_s;
     }
 
     static settings_t st;

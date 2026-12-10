@@ -35,7 +35,7 @@ spiegato in [CONTROLLO.md](CONTROLLO.md).
 | Soglia prelievo spegnimento | `off_import_w` | 100 W | prelievo oltre il quale si spegne una presa |
 | Ritardo spegnimento | `off_delay_s` | 30 s | per quanto deve durare il prelievo prima di spegnere |
 | Minimo acceso | `min_on_s` | 300 s | tempo minimo di accensione |
-| Minimo spento | `min_off_s` | 300 s | tempo minimo di spegnimento |
+| Minimo spento | `min_off_s` | 300 s | tempo minimo di spegnimento, anche in modalità ON: nel frattempo lo stato dice "spenta, pronta tra N min" |
 | Distacco immediato oltre | `shed_w` | 2900 W | prelievo oltre il quale si stacca subito (contatore da 3 kW) |
 | Riprova presa che non assorbe dopo | `idle_retry_s` | 1800 s | attesa prima di riprovare una presa che non assorbiva |
 | Surplus minimo per provare una presa nuova | `probe_min_w` | 200 W | surplus minimo per provare una presa mai misurata |

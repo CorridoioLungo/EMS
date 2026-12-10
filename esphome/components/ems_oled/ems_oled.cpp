@@ -181,6 +181,7 @@ void EmsOled::collect_(ui_data_t *d) {
     l->since_s = r.ever_switched ? (int) ((now - r.changed_ms) / 1000) : -1;
     l->last_delta_w = r.last_delta;
     l->learn = (int) r.learn;
+    l->wait_on_s = e->wait_on_s_(i);
   }
 
   d->on_timer_s = e->on_timer_;

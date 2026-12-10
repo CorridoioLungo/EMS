@@ -523,13 +523,19 @@ esp_err_t mqtt_manager_set_config(const char *uri, const char *user, const char 
 // ---------------------------------------------------------------------------
 // Pubblicazione periodica
 // ---------------------------------------------------------------------------
-static const char *load_state_text(const load_status_t *l)
+static const char *load_state_text(const load_status_t *l, char *buf, size_t n)
 {
     if (!l->enabled) return TR("non usata", "not used");
     if (l->probing) return TR("in prova", "testing");
     if (l->on && l->learn != LEARN_IDLE) return TR("in misura", "measuring");
     if (l->on) return TR("accesa", "on");
     if (l->idle) return TR("non assorbe", "not drawing");
+    // minimo spento: in minuti (arrotondati per eccesso), così il testo cambia una volta al minuto
+    if (l->wait_on_s >= 60) {
+        snprintf(buf, n, TR("spenta, pronta tra %d min", "off, ready in %d min"), (l->wait_on_s + 59) / 60);
+        return buf;
+    }
+    if (l->wait_on_s > 0) return TR("spenta, pronta tra meno di 1 min", "off, ready in under 1 min");
     return TR("spenta", "off");
 }
 
@@ -608,12 +614,12 @@ void mqtt_manager_tick(void)
         const load_status_t *l = &c->load[i];
         const load_cfg_t *lc = &s.load[i];   // usata, nome, priorità dalle impostazioni: il controllo li vede un ciclo dopo
         static const char *modes[] = { "AUTO", "OFF", "ON" };
-        char lname[48];
+        char lname[48], st[48];
         json_str(lname, sizeof(lname), lc->name);
         snprintf(buf, sizeof(buf), "{\"mode\":\"%s\",\"on\":%d,\"state\":\"%s\",\"power\":%d,"
                  "\"enabled\":%d,\"hidden\":%d,\"name\":%s,\"priority\":%d}",
                  modes[l->mode <= 2 ? l->mode : 0], lc->enabled && l->on,
-                 lc->enabled ? load_state_text(l) : TR("non usata", "not used"),
+                 lc->enabled ? load_state_text(l, st, sizeof(st)) : TR("non usata", "not used"),
                  lc->enabled && l->learned ? l->power_w : 0,
                  lc->enabled, (hidden_mask >> i) & 1, lname, lc->priority);
         snprintf(t, sizeof(t), "%s/load/%d", base, i + 1);

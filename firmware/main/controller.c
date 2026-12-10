@@ -492,6 +492,8 @@ static void controller_task(void *arg)
             b->learn = rt[i].learn;
             b->since_s = rt[i].changed_us ? secs_since(rt[i].changed_us) : -1;
             b->last_delta_w = rt[i].last_delta;
+            int wait = (!rt[i].on && rt[i].changed_us) ? s.min_off_s - secs_since(rt[i].changed_us) : 0;
+            b->wait_on_s = wait > 0 ? wait : 0;
         }
         xSemaphoreGive(lock);
     }

@@ -133,7 +133,8 @@ TR("In Home Assistant: Impostazioni &rarr; Plance &rarr; Aggiungi plancia &rarr;
 "function changeId(){post('/api/meter_id',{from:$('id_from').value,to:$('id_to').value}).then(t=>alert(t))}"
 "function stato(l){if(!l.enabled)return '<span class=off>" TR("non usata", "not used") "</span>';"
 "if(l.probing)return '<span class=prb>" TR("PROVA", "TEST") "</span>';if(l.on)return '<span class=on>" TR("ACCESA", "ON") "</span>'+(l.learn?' (" TR("misura", "measuring") ")':'');"
-"if(l.idle)return '<span class=idle>" TR("non assorbe", "not drawing") "</span> ('+Math.ceil(l.idle_s/60)+' min)';return '<span class=off>" TR("spenta", "off") "</span>'}"
+"if(l.idle)return '<span class=idle>" TR("non assorbe", "not drawing") "</span> ('+Math.ceil(l.idle_s/60)+' min)';"
+"return '<span class=off>" TR("spenta", "off") "</span>'+(l.wait_s>0?' (" TR("pronta tra", "ready in") " '+Math.ceil(l.wait_s/60)+' min)':'')}"
 "function load(){fetch('/api/state').then(r=>r.json()).then(s=>{"
 "const g=s.meter.grid_w;$('grid').textContent=w(g);$('grid').className=g>0?'imp':'exp';"
 "$('gridl').textContent=g==null?'':(g>0?'" TR("prelievo", "import") "':'" TR("immissione", "export") "');"
@@ -468,10 +469,10 @@ static esp_err_t state_handler(httpd_req_t *req)
     for (int i = 0; i < LOAD_COUNT; i++) {
         const load_status_t *l = &c->load[i];
         OUT("%s{\"name\":\"%s\",\"enabled\":%s,\"priority\":%d,\"mode\":%d,\"on\":%s,\"idle\":%s,\"idle_s\":%d,"
-            "\"power\":%d,\"learned\":%s,\"probing\":%s,\"learn\":%d,\"since\":%d,\"delta\":%d}",
+            "\"power\":%d,\"learned\":%s,\"probing\":%s,\"learn\":%d,\"since\":%d,\"delta\":%d,\"wait_s\":%d}",
             i ? "," : "", l->name, l->enabled ? "true" : "false", l->priority, l->mode,
             l->on ? "true" : "false", l->idle ? "true" : "false", l->idle_remaining_s, l->power_w,
-            l->learned ? "true" : "false", l->probing ? "true" : "false", l->learn, l->since_s, l->last_delta_w);
+            l->learned ? "true" : "false", l->probing ? "true" : "false", l->learn, l->since_s, l->last_delta_w, l->wait_on_s);
     }
     OUT("],\"log\":[");
     for (int i = 0; i < c->log_count; i++) {

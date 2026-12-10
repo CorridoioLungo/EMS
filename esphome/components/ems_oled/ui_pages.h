@@ -63,6 +63,7 @@ typedef struct {
     int  since_s;            /* -1 = mai commutata */
     int  last_delta_w;
     int  learn;              /* UI_LEARN_* */
+    int  wait_on_s;          /* spenta da meno del minimo: secondi prima di poterla riaccendere */
 } ui_load_t;
 
 /* Tutto cio' che le pagine mostrano: lo riempie il task (o l'anteprima sul PC) */
