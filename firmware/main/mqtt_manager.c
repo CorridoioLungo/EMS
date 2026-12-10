@@ -237,6 +237,8 @@ static void announce_load(int i, const settings_t *s)
                 "\"ic\":\"mdi:information-outline\"", name, base, n);
     LOAD_ENTITY("sensor", "power", "potenza", "\"name\":%s " TR("potenza", "power") "\",\"stat_t\":\"%s/load/%d\",\"unit_of_meas\":\"W\","
                 "\"dev_cla\":\"power\",\"stat_cla\":\"measurement\",\"val_tpl\":\"{{ value_json.power }}\"", name, base, n);
+    LOAD_ENTITY("sensor", "wait", "pronta_tra", "\"name\":%s " TR("pronta tra", "ready in") "\",\"stat_t\":\"%s/load/%d\",\"unit_of_meas\":\"min\","
+                "\"dev_cla\":\"duration\",\"val_tpl\":\"{{ value_json.wait }}\",\"ic\":\"mdi:timer-sand\"", name, base, n);
     LOAD_ENTITY("button", "remeasure", "rimisura", "\"name\":%s " TR("rimisura", "re-measure") "\",\"cmd_t\":\"%s/load/%d/forget\",\"pl_prs\":\"PRESS\","
                 "\"ic\":\"mdi:refresh\"", name, base, n);
     LOAD_ENTITY("switch", "used", "usata", "\"name\":%s " TR("usata", "used") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ 'ON' if value_json.enabled else 'OFF' }}\","
@@ -617,11 +619,11 @@ void mqtt_manager_tick(void)
         char lname[48], st[48];
         json_str(lname, sizeof(lname), lc->name);
         snprintf(buf, sizeof(buf), "{\"mode\":\"%s\",\"on\":%d,\"state\":\"%s\",\"power\":%d,"
-                 "\"enabled\":%d,\"hidden\":%d,\"name\":%s,\"priority\":%d}",
+                 "\"enabled\":%d,\"hidden\":%d,\"name\":%s,\"priority\":%d,\"wait\":%d}",
                  modes[l->mode <= 2 ? l->mode : 0], lc->enabled && l->on,
                  lc->enabled ? load_state_text(l, st, sizeof(st)) : TR("non usata", "not used"),
                  lc->enabled && l->learned ? l->power_w : 0,
-                 lc->enabled, (hidden_mask >> i) & 1, lname, lc->priority);
+                 lc->enabled, (hidden_mask >> i) & 1, lname, lc->priority, (l->wait_on_s + 59) / 60);
         snprintf(t, sizeof(t), "%s/load/%d", base, i + 1);
         pub_if_changed(t, buf, last_load[i], sizeof(last_load[i]), force);
     }

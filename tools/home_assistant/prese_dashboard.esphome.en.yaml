@@ -126,6 +126,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_outlet_1_used
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_outlet_1_ready_in
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_outlet_1_ready_in
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_1_ready_in
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_1_mode
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_1_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_1_used
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_outlet_1_ready_in
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_outlet_1_re_measure
             name: Measure power again
@@ -230,6 +270,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_outlet_2_used
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_outlet_2_ready_in
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_outlet_2_ready_in
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_2_ready_in
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_2_mode
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_2_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_2_used
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_outlet_2_ready_in
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_outlet_2_re_measure
             name: Measure power again
@@ -334,6 +414,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_outlet_3_used
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_outlet_3_ready_in
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_outlet_3_ready_in
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_3_ready_in
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_3_mode
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_3_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_3_used
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_outlet_3_ready_in
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_outlet_3_re_measure
             name: Measure power again
@@ -438,6 +558,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_outlet_4_used
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_outlet_4_ready_in
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_outlet_4_ready_in
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_4_ready_in
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_4_mode
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_4_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_4_used
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_outlet_4_ready_in
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_outlet_4_re_measure
             name: Measure power again
@@ -542,6 +702,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_outlet_5_used
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_outlet_5_ready_in
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_outlet_5_ready_in
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_5_ready_in
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_5_mode
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_5_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_5_used
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_outlet_5_ready_in
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_outlet_5_re_measure
             name: Measure power again
@@ -646,6 +846,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_outlet_6_used
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_outlet_6_ready_in
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_outlet_6_ready_in
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_outlet_6_ready_in
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_6_mode
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_outlet_6_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_outlet_6_used
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_outlet_6_ready_in
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_outlet_6_re_measure
             name: Measure power again

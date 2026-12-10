@@ -77,12 +77,26 @@ def dashboard(t, ids):
     sensor, load = ids
     used = lambda i, s="on": {"condition": "state", "entity": load("switch", i, "used"), "state": s}
 
-    def mode_button(i, option, name, icon):
+    def select_mode(i, option):
+        return {"action": "perform-action", "perform_action": "select.select_option",
+                "target": {"entity_id": load("select", i, "mode")}, "data": {"option": option}}
+
+    def mode_button(i, option, name, icon, visibility=()):
         return {"type": "button", "name": name, "icon": icon, "show_state": False,
-                "tap_action": {"action": "perform-action", "perform_action": "select.select_option",
-                               "target": {"entity_id": load("select", i, "mode")},
-                               "data": {"option": option}},
-                "grid_options": {"columns": 4, "rows": 2}, "visibility": [used(i)]}
+                "tap_action": select_mode(i, option),
+                "grid_options": {"columns": 4, "rows": 2}, "visibility": [used(i), *visibility]}
+
+    def on_buttons(i):
+        # Minimo spento: invece di ON, un pulsante grigio con il tempo che manca (fa comunque ON)
+        wait = load("sensor", i, "ready_in")
+        return [mode_button(i, "ON", t["on"], "mdi:power",
+                            [{"condition": "or", "conditions": [
+                                {"condition": "numeric_state", "entity": wait, "below": 1},
+                                {"condition": "state", "entity": wait, "state": ["unavailable", "unknown"]}]}]),
+                {"type": "tile", "entity": wait, "name": t["on"], "icon": "mdi:timer-sand",
+                 "color": "grey", "vertical": True, "tap_action": select_mode(i, "ON"),
+                 "icon_tap_action": select_mode(i, "ON"), "grid_options": {"columns": 4, "rows": 2},
+                 "visibility": [used(i), {"condition": "numeric_state", "entity": wait, "above": 0}]}]
 
     def outlet(i):
         return {"type": "grid",
@@ -99,7 +113,7 @@ def dashboard(t, ids):
                      "grid_options": {"columns": 12}, "visibility": [used(i)]},
                     mode_button(i, "AUTO", t["auto"], "mdi:solar-power-variant"),
                     mode_button(i, "OFF", t["off"], "mdi:power-off"),
-                    mode_button(i, "ON", t["on"], "mdi:power"),
+                    *on_buttons(i),
                     {"type": "tile", "entity": load("button", i, "remeasure"), "name": t["remeasure"],
                      "hide_state": True, "grid_options": {"columns": 12}, "visibility": [used(i)]},
                     {"type": "tile", "entity": load("switch", i, "used"), "name": t["unused"],

@@ -5,6 +5,7 @@ substitutions:
   t_outlet: "Outlet"
   t_used: "used"
   t_hidden: "hidden"
+  t_ready_in: "ready in"
   t_mode: "mode"
   t_priority: "priority"
   t_name: "name"

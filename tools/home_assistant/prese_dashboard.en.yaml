@@ -124,6 +124,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_presa_1_usata
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_presa_1_pronta_tra
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_presa_1_pronta_tra
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_presa_1_pronta_tra
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_1_modalita
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_1_modalita
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_presa_1_usata
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_presa_1_pronta_tra
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_presa_1_rimisura
             name: Measure power again
@@ -228,6 +268,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_presa_2_usata
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_presa_2_pronta_tra
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_presa_2_pronta_tra
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_presa_2_pronta_tra
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_2_modalita
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_2_modalita
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_presa_2_usata
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_presa_2_pronta_tra
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_presa_2_rimisura
             name: Measure power again
@@ -332,6 +412,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_presa_3_usata
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_presa_3_pronta_tra
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_presa_3_pronta_tra
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_presa_3_pronta_tra
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_3_modalita
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_3_modalita
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_presa_3_usata
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_presa_3_pronta_tra
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_presa_3_rimisura
             name: Measure power again
@@ -436,6 +556,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_presa_4_usata
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_presa_4_pronta_tra
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_presa_4_pronta_tra
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_presa_4_pronta_tra
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_4_modalita
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_4_modalita
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_presa_4_usata
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_presa_4_pronta_tra
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_presa_4_rimisura
             name: Measure power again
@@ -540,6 +700,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_presa_5_usata
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_presa_5_pronta_tra
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_presa_5_pronta_tra
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_presa_5_pronta_tra
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_5_modalita
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_5_modalita
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_presa_5_usata
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_presa_5_pronta_tra
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_presa_5_rimisura
             name: Measure power again
@@ -644,6 +844,46 @@ views:
               - condition: state
                 entity: switch.ems_kc868_a6_presa_6_usata
                 state: "on"
+              - condition: or
+                conditions:
+                  - condition: numeric_state
+                    entity: sensor.ems_kc868_a6_presa_6_pronta_tra
+                    below: 1
+                  - condition: state
+                    entity: sensor.ems_kc868_a6_presa_6_pronta_tra
+                    state:
+                      - unavailable
+                      - unknown
+          - type: tile
+            entity: sensor.ems_kc868_a6_presa_6_pronta_tra
+            name: "On"
+            icon: "mdi:timer-sand"
+            color: grey
+            vertical: true
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_6_modalita
+              data:
+                option: "ON"
+            icon_tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_kc868_a6_presa_6_modalita
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_kc868_a6_presa_6_usata
+                state: "on"
+              - condition: numeric_state
+                entity: sensor.ems_kc868_a6_presa_6_pronta_tra
+                above: 0
           - type: tile
             entity: button.ems_kc868_a6_presa_6_rimisura
             name: Measure power again

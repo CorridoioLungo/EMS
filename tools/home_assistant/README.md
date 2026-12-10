@@ -5,7 +5,9 @@ Ready-made *Prese* (outlets) dashboard for Home Assistant, for the EMS firmware 
 
 - **Impianto / System**: control state, grid / PV / house power, last event.
 - **One card per outlet** (name, relay, priority): state, measured power, current mode,
-  **Auto / Off / On** buttons and *measure again*. An unused outlet shows only a
+  **Auto / Off / On** buttons and *measure again*. While the outlet waits for its minimum off time
+  the On button turns grey with an hourglass and the minutes left (sensor *pronta tra*); it still
+  sets ON. An unused outlet shows only a
   "tap to use it" tile. An outlet with *hidden* on disappears from here.
 - **Outlet settings**: for all 6 outlets, name, *used*, *hidden* and priority.
 - **Energia / Energy** view: the cards of Home Assistant's Energy dashboard (distribution, sources,

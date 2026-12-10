@@ -5,6 +5,7 @@ substitutions:
   t_outlet: "Presa"
   t_used: "usata"
   t_hidden: "nascosta"
+  t_ready_in: "pronta tra"
   t_mode: "modalità"
   t_priority: "priorità"
   t_name: "nome"

@@ -49,6 +49,7 @@ LOAD_FIELDS = {
     "priority": number.Number,
     "name": text.Text,
     "power": sensor.Sensor,
+    "wait": sensor.Sensor,
     "state": text_sensor.TextSensor,
     "on": binary_sensor.BinarySensor,
 }

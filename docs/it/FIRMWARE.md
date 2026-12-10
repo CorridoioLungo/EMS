@@ -135,6 +135,7 @@ dispositivo *EMS KC868-A6*, con il link alla pagina web:
 | *&lt;presa&gt;* accesa | binary_sensor | relè chiuso |
 | *&lt;presa&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta, spenta, pronta tra N min (minimo spento) |
 | *&lt;presa&gt;* potenza | sensor, W | potenza misurata, 0 finché non è misurata |
+| *&lt;presa&gt;* pronta tra | sensor, min | minuti prima che la presa spenta possa riaccendersi (minimo spento), 0 = pronta |
 | *&lt;presa&gt;* rimisura | button | dimentica la potenza misurata |
 | *&lt;presa&gt;* usata | switch | come *Usata* della pagina web (*configurazione*) |
 | *&lt;presa&gt;* nascosta | switch | la nasconde nella plancia *Prese*; vale solo per Home Assistant (*configurazione*) |

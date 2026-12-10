@@ -719,6 +719,7 @@ void EmsComponent::publish_() {
     const LoadRt &b = rt_[i];
     pub(loads_[i].on, b.on);
     pub(loads_[i].power, c.learned ? (float) c.power_w : NAN);
+    pub(loads_[i].wait, (float) ((wait_on_s_(i) + 59) / 60));   // minuti per eccesso
     char st[48];
     if (!c.enabled)
       snprintf(st, sizeof(st), "%s", tr("non usata", "unused"));

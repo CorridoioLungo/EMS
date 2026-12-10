@@ -69,6 +69,15 @@ text:
     restore_value: true
 
 sensor:
+  # minuti prima che la presa spenta possa riaccendersi (minimo spento); 0 = pronta
+  - platform: template
+    id: load${n}_wait
+    name: "${t_outlet} ${n} ${t_ready_in}"
+    unit_of_measurement: min
+    device_class: duration
+    accuracy_decimals: 0
+    icon: mdi:timer-sand
+    update_interval: never
   - platform: template
     id: load${n}_power
     name: "${t_outlet} ${n} ${t_power}"

@@ -139,12 +139,12 @@ ems:
     invert_grid: invert_grid
     invert_pv: invert_pv
   loads:
-    - { relay: relay1, mode: load1_mode, used: load1_used, priority: load1_priority, name: load1_name, power: load1_power, state: load1_state, "on": load1_on }
-    - { relay: relay2, mode: load2_mode, used: load2_used, priority: load2_priority, name: load2_name, power: load2_power, state: load2_state, "on": load2_on }
-    - { relay: relay3, mode: load3_mode, used: load3_used, priority: load3_priority, name: load3_name, power: load3_power, state: load3_state, "on": load3_on }
-    - { relay: relay4, mode: load4_mode, used: load4_used, priority: load4_priority, name: load4_name, power: load4_power, state: load4_state, "on": load4_on }
-    - { relay: relay5, mode: load5_mode, used: load5_used, priority: load5_priority, name: load5_name, power: load5_power, state: load5_state, "on": load5_on }
-    - { relay: relay6, mode: load6_mode, used: load6_used, priority: load6_priority, name: load6_name, power: load6_power, state: load6_state, "on": load6_on }
+    - { relay: relay1, mode: load1_mode, used: load1_used, priority: load1_priority, name: load1_name, power: load1_power, wait: load1_wait, state: load1_state, "on": load1_on }
+    - { relay: relay2, mode: load2_mode, used: load2_used, priority: load2_priority, name: load2_name, power: load2_power, wait: load2_wait, state: load2_state, "on": load2_on }
+    - { relay: relay3, mode: load3_mode, used: load3_used, priority: load3_priority, name: load3_name, power: load3_power, wait: load3_wait, state: load3_state, "on": load3_on }
+    - { relay: relay4, mode: load4_mode, used: load4_used, priority: load4_priority, name: load4_name, power: load4_power, wait: load4_wait, state: load4_state, "on": load4_on }
+    - { relay: relay5, mode: load5_mode, used: load5_used, priority: load5_priority, name: load5_name, power: load5_power, wait: load5_wait, state: load5_state, "on": load5_on }
+    - { relay: relay6, mode: load6_mode, used: load6_used, priority: load6_priority, name: load6_name, power: load6_power, wait: load6_wait, state: load6_state, "on": load6_on }
 
 # Misure e stato: li pubblica il componente ems (template senza lambda)
 sensor:

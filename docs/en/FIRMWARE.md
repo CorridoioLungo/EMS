@@ -135,6 +135,7 @@ appears by itself, with a link to the web page:
 | *&lt;outlet&gt;* accesa | binary_sensor | relay closed |
 | *&lt;outlet&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta, spenta, pronta tra N min (minimum off time) |
 | *&lt;outlet&gt;* potenza | sensor, W | measured power, 0 until measured |
+| *&lt;outlet&gt;* pronta tra | sensor, min | minutes before the switched-off outlet can switch on again (minimum off time), 0 = ready |
 | *&lt;outlet&gt;* rimisura | button | forgets the measured power |
 | *&lt;outlet&gt;* usata | switch | same as *Used* on the web page (*configuration*) |
 | *&lt;outlet&gt;* nascosta | switch | hides it in the *Prese* dashboard; only for Home Assistant (*configuration*) |

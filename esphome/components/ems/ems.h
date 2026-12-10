@@ -57,6 +57,7 @@ struct LoadEntities {
   number::Number *priority{nullptr};
   text::Text *name{nullptr};
   sensor::Sensor *power{nullptr};
+  sensor::Sensor *wait{nullptr};
   text_sensor::TextSensor *state{nullptr};
   binary_sensor::BinarySensor *on{nullptr};
 };
@@ -129,6 +130,7 @@ class EmsComponent : public Component, public uart::UARTDevice {
   void set_load_priority(int i, number::Number *n) { loads_[i].priority = n; }
   void set_load_name(int i, text::Text *t) { loads_[i].name = t; }
   void set_load_power(int i, sensor::Sensor *s) { loads_[i].power = s; }
+  void set_load_wait(int i, sensor::Sensor *s) { loads_[i].wait = s; }
   void set_load_state(int i, text_sensor::TextSensor *s) { loads_[i].state = s; }
   void set_load_on(int i, binary_sensor::BinarySensor *s) { loads_[i].on = s; }
 
