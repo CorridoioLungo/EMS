@@ -14,6 +14,17 @@ troppo, stacca la presa meno importante entro 2 secondi.
 Non serve dirle cosa c'è attaccato né quanto consuma: la scheda **prova ogni presa, ne misura la
 potenza reale** e da lì in poi sa quando ci sta.
 
+**Due firmware, a scelta**, con le stesse funzioni, lo stesso display e la stessa plancia di Home
+Assistant:
+
+| | ESP-IDF (`firmware/`) | ESPHome (`esphome/`) |
+|---|---|---|
+| Home Assistant | **MQTT**, facoltativo, con discovery | **API nativa di ESPHome** |
+| In più | pagina web propria, simulazione, storico dei blackout, WiFi dal telefono | **batteria** (SOC e potenza da Home Assistant), aggiornamenti dall'add-on ESPHome |
+| Documentazione | [FIRMWARE](docs/it/FIRMWARE.md) | [ESPHOME](docs/it/ESPHOME.md) |
+
+Entrambi funzionano anche senza Home Assistant: il controllo delle prese è tutto sulla scheda.
+
 > **Chi l'ha scritto.** Tutto il firmware, la documentazione, le animazioni del display, gli
 > strumenti di anteprima e gli screenshot di questo repository sono stati scritti da **Claude**, il
 > modello di intelligenza artificiale di Anthropic, tramite [Claude Code](https://claude.com/claude-code).
@@ -40,7 +51,8 @@ simulazione; i nomi delle reti sono inventati.
 
 ## Funzioni
 
-- **Misura**: 2 × misuratori di energia Eastron SDM120M su RS485/Modbus (rete e fotovoltaico).
+- **Misura**: 2 × misuratori di energia su RS485/Modbus (rete e fotovoltaico), Eastron SDM120M o
+  DAC1100 V2, riconosciuti da soli.
   Potenza attiva vera, energia prelevata e immessa separate, niente da calibrare.
 - **6 prese per priorità**, ognuna AUTO / OFF / ON dalla pagina web.
 - **Potenza imparata da sola**: ogni presa viene provata una volta e misurata (mediana di 60
@@ -61,7 +73,8 @@ simulazione; i nomi delle reti sono inventati.
   **simulazione** per provare tutto al banco senza misuratori.
 - **Display OLED** con animazione di accensione legata alle fasi vere dell'avvio, pagine a
   rotazione e viste delle azioni in corso.
-- **MQTT / Home Assistant** (facoltativi) con discovery automatico.
+- **Home Assistant** (facoltativo): via MQTT con discovery (ESP-IDF) o API nativa (ESPHome), con
+  una plancia pronta per le prese e la vista Energia ([tools/home_assistant](tools/home_assistant)).
 - **Storico dei blackout**: a che ora è mancata la corrente e quando è tornata, su display,
   pagina web e Home Assistant.
 - **Display acceso/spento** dalla pagina web o da Home Assistant.
@@ -91,7 +104,7 @@ Dettagli, numeri e prove al banco in [docs/it/CONTROLLO.md](docs/it/CONTROLLO.md
 | Componente | Q.tà | Note |
 |---|---|---|
 | Kincony KC868-A6 (ESP32, 6 relè, RS485, OLED) | 1 | il controllore |
-| Eastron SDM120M (Modbus) | 2 | rete (ID Modbus 1) e FV (ID 2) |
+| Eastron SDM120M o DAC1100 V2 (Modbus) | 2 | rete (ID Modbus 1) e FV (ID 2) |
 | Contattore modulare 2P 25 A, bobina 230 V | 1 per carico grosso | i relè della scheda comandano le bobine |
 | Alimentatore 12 V DIN, magnetotermico 2 A, doppino per RS485 | 1 | |
 
@@ -113,6 +126,8 @@ Impianto monofase. Pensato per un contratto da 3 kW; la soglia è un parametro.
 4. Collega misuratori e contattori ([docs/it/CABLAGGIO.md](docs/it/CABLAGGIO.md)), poi segui
    [docs/it/INSTALLAZIONE.md](docs/it/INSTALLAZIONE.md).
 
+Per la versione ESPHome, al posto del punto 1 e 2: [docs/it/ESPHOME.md](docs/it/ESPHOME.md).
+
 ## Documentazione
 
 | | Italiano | English |
@@ -126,6 +141,7 @@ Impianto monofase. Pensato per un contratto da 3 kW; la soglia è un parametro.
 | Distinta componenti | [DISTINTA](docs/it/DISTINTA.md) | [BOM](docs/en/BOM.md) |
 | Firmware, compilazione, MQTT, anteprime | [FIRMWARE](docs/it/FIRMWARE.md) | [FIRMWARE](docs/en/FIRMWARE.md) |
 | Versione ESPHome con batteria | [ESPHOME](docs/it/ESPHOME.md) | [ESPHOME](docs/en/ESPHOME.md) |
+| Cose da fare | [DA_FARE](docs/it/DA_FARE.md) | [TODO](docs/en/TODO.md) |
 | Storia del progetto | | [CHANGELOG](docs/CHANGELOG.md) |
 
 Il firmware si compila in **italiano** (predefinito) o in **inglese**: display, pagine web, eventi
@@ -134,7 +150,7 @@ e nomi in Home Assistant ([come](docs/it/FIRMWARE.md#lingua-italiano-o-inglese))
 ## Struttura del repository
 
 ```
-firmware/            progetto ESP-IDF (main/ = tutti i sorgenti)
+firmware/            firmware ESP-IDF con MQTT (main/ = tutti i sorgenti)
 esphome/             versione ESPHome con batteria (vedi docs/it/ESPHOME.md)
 docs/it, docs/en     documentazione in italiano e in inglese
 docs/images          screenshot e animazioni del display

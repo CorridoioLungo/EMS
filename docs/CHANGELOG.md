@@ -5,11 +5,19 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### Docs: two firmwares, to-do list
+- READMEs say up front that the project has two firmwares, ESP-IDF with MQTT and ESPHome with the
+  native API, and that the DAC1100 V2 meter is supported. New to-do list for the field test and the
+  battery: `docs/it/DA_FARE.md`, `docs/en/TODO.md`.
+
 ### Minimum off time shown
 - An outlet switched off stays off for *Minimo spento* (300 s) even in ON mode; until then its state
   reads "spenta, pronta tra N min" (*off, ready in N min*) in Home Assistant, the web page (ESP-IDF)
   and on the outlet's display page ("Pronta tra…"), in both firmwares. Before, it just read
   "spenta" and a manual ON looked ignored.
+- New sensor *Presa N pronta tra* (minutes, 0 = ready) in both firmwares. On the *Prese* dashboard,
+  while it is above 0, the ON button turns grey with an hourglass and the minutes left (it still
+  sets ON: the outlet switches on by itself when the time is up).
 
 ### ESPHome version with a battery
 - New `esphome/` folder: a second firmware built with ESPHome, next to the ESP-IDF one (which stays

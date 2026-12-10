@@ -14,6 +14,17 @@ much, it disconnects the least important outlet within 2 seconds.
 You don't need to tell it what is plugged in or how much power it draws: the board **tries each
 outlet, measures its real power** and from then on knows when it fits.
 
+**Two firmwares, your choice**, with the same features, the same display and the same Home
+Assistant dashboard:
+
+| | ESP-IDF (`firmware/`) | ESPHome (`esphome/`) |
+|---|---|---|
+| Home Assistant | **MQTT**, optional, with discovery | **ESPHome native API** |
+| Extra | own web page, simulation, power outage history, WiFi setup from the phone | **battery** (SOC and power from Home Assistant), updates from the ESPHome add-on |
+| Docs | [FIRMWARE](docs/en/FIRMWARE.md) | [ESPHOME](docs/en/ESPHOME.md) |
+
+Both work without Home Assistant too: the outlet control runs entirely on the board.
+
 > **Who wrote this.** All the firmware, documentation, OLED animations, preview tools and
 > screenshots in this repository were written by **Claude**, Anthropic's AI model, working through
 > [Claude Code](https://claude.com/claude-code). The maintainer described what the system should
@@ -39,7 +50,8 @@ simulation mode; the network names on them are made up.
 
 ## Features
 
-- **Measurement**: 2 × Eastron SDM120M energy meters on RS485/Modbus (grid and PV). Real active
+- **Measurement**: 2 × energy meters on RS485/Modbus (grid and PV), Eastron SDM120M or DAC1100 V2,
+  recognised by themselves. Real active
   power, import and export separated, nothing to calibrate.
 - **6 outlets by priority**, each one AUTO / OFF / ON from the web page.
 - **Self-learned power**: each outlet is tried once and measured (median of 60 samples against a
@@ -58,7 +70,8 @@ simulation mode; the network names on them are made up.
   **simulation mode** to try everything on the bench without meters.
 - **OLED display** with a boot animation tied to the real boot stages, rotating pages and live
   action views.
-- **MQTT / Home Assistant** (optional) with auto-discovery.
+- **Home Assistant** (optional): over MQTT with discovery (ESP-IDF) or the native API (ESPHome),
+  with a ready dashboard for the outlets and an Energy view ([tools/home_assistant](tools/home_assistant)).
 - **Power outage history**: when the power went off and came back, on display, web page and
   Home Assistant.
 - **Display on/off** from the web page or Home Assistant.
@@ -88,7 +101,7 @@ Details, numbers and the bench tests are in [docs/en/CONTROL.md](docs/en/CONTROL
 | Part | Qty | Notes |
 |---|---|---|
 | Kincony KC868-A6 (ESP32, 6 relays, RS485, OLED) | 1 | the controller |
-| Eastron SDM120M (Modbus) | 2 | grid (Modbus ID 1) and PV (ID 2) |
+| Eastron SDM120M or DAC1100 V2 (Modbus) | 2 | grid (Modbus ID 1) and PV (ID 2) |
 | Modular contactor 2P 25 A, 230 V coil | 1 per big load | the board's relays drive the coils |
 | 12 V DIN power supply, 2 A breaker, twisted pair for RS485 | 1 | |
 
@@ -110,6 +123,8 @@ Single phase. Built for a 3 kW contract; the threshold is a parameter.
 4. Wire the meters and contactors ([docs/en/WIRING.md](docs/en/WIRING.md)), then follow
    [docs/en/INSTALLATION.md](docs/en/INSTALLATION.md).
 
+For the ESPHome version, instead of steps 1 and 2: [docs/en/ESPHOME.md](docs/en/ESPHOME.md).
+
 ## Documentation
 
 | | English | Italiano |
@@ -123,6 +138,7 @@ Single phase. Built for a 3 kW contract; the threshold is a parameter.
 | Bill of materials | [BOM](docs/en/BOM.md) | [DISTINTA](docs/it/DISTINTA.md) |
 | Firmware, build, MQTT, preview tools | [FIRMWARE](docs/en/FIRMWARE.md) | [FIRMWARE](docs/it/FIRMWARE.md) |
 | ESPHome version with battery | [ESPHOME](docs/en/ESPHOME.md) | [ESPHOME](docs/it/ESPHOME.md) |
+| To do | [TODO](docs/en/TODO.md) | [DA_FARE](docs/it/DA_FARE.md) |
 | History | [CHANGELOG](docs/CHANGELOG.md) | |
 
 The firmware can be built in **Italian** (default) or **English**: display, web pages, events and
@@ -132,7 +148,7 @@ shows the Italian screens and translates every label; the comments in the source
 ## Repository layout
 
 ```
-firmware/            ESP-IDF project (main/ = all the sources)
+firmware/            ESP-IDF firmware with MQTT (main/ = all the sources)
 esphome/             ESPHome version with battery (see docs/en/ESPHOME.md)
 docs/en, docs/it     documentation in English and Italian
 docs/images          screenshots and OLED animations
