@@ -139,6 +139,7 @@ docs/images          screenshot e animazioni del display
 tools/oled_preview   disegna le schermate dell'OLED sul PC (stesso codice C del firmware)
 tools/field_log.py   registra la scheda in CSV durante la prova sul campo
 tools/power_log_test test dello storico dei blackout sul PC
+tools/home_assistant plancia pronta di Home Assistant per le prese
 ```
 
 ## ⚠️ Sicurezza

@@ -87,8 +87,16 @@ TR("Broker vuoto = MQTT spento. Con Home Assistant: componente aggiuntivo "
    "Il dispositivo compare da solo in Impostazioni &rarr; Dispositivi.",
    "Empty broker = MQTT off. With Home Assistant: install the Mosquitto add-on, "
    "then enter mqtt://&lt;Home Assistant address&gt; here with a Home Assistant user. "
-   "The device appears by itself in Settings &rarr; Devices.") "</p></div>"
-"<div class=card><h2>" TR("Misuratori", "Meters") " SDM120M</h2><div id=meters></div>"
+   "The device appears by itself in Settings &rarr; Devices.") "</p>"
+"<p style='font-size:13px'><b>" TR("Plancia delle prese per Home Assistant", "Outlet dashboard for Home Assistant") "</b>: "
+"<button onclick=copyDash()>" TR("Copia plancia", "Copy dashboard") "</button> "
+"<a href='/ha/dashboard.yaml' download='prese_dashboard.yaml'>" TR("scarica", "download") "</a> <span id=dash_st></span><br>"
+TR("In Home Assistant: Impostazioni &rarr; Plance &rarr; Aggiungi plancia &rarr; Nuova plancia da zero; aprila, "
+   "matita &rarr; menu a tre puntini &rarr; Editor di configurazione grezza, incolla e salva.",
+   "In Home Assistant: Settings &rarr; Dashboards &rarr; Add dashboard &rarr; New dashboard from scratch; open it, "
+   "pencil &rarr; three-dot menu &rarr; Raw configuration editor, paste and save.") "</p>"
+"<textarea id=dash_txt readonly style='position:absolute;left:-9999px'></textarea></div>"
+"<div class=card><h2>" TR("Misuratori", "Meters") "</h2><div id=meters></div>"
 "<p style='font-size:13px'>" TR("Cambio ID Modbus (con un solo misuratore collegato): da ", "Change Modbus ID (with only one meter connected): from ")
 "<input type=number id=id_from value=1 min=1 max=247> " TR("a", "to") " <input type=number id=id_to value=2 min=1 max=247> "
 "<button onclick=changeId()>" TR("Cambia", "Change") "</button></p></div>"
@@ -108,6 +116,9 @@ TR("Broker vuoto = MQTT spento. Con Home Assistant: componente aggiuntivo "
 "function resetParams(){if(confirm('" TR("Ripristinare i parametri di default?", "Restore the default parameters?") "'))post('/api/settings/reset',{}).then(()=>{first=true;load()})}"
 "function saveMqtt(){let b={uri:$('mq_uri').value.trim(),user:$('mq_user').value};if($('mq_pass').value)b.pass=$('mq_pass').value;"
 "if($('mq_nopass').checked)b.pass='';post('/api/mqtt',b).then(t=>{$('mq_pass').value='';$('mq_nopass').checked=false;alert(t);first=true;load()})}"
+"fetch('/ha/dashboard.yaml').then(r=>r.text()).then(t=>$('dash_txt').value=t);"
+"function copyDash(){const t=$('dash_txt');if(!t.value)return;t.select();"
+"const ok=document.execCommand('copy');$('dash_st').textContent=ok?'" TR("copiata", "copied") "':'" TR("copia non riuscita: usa scarica", "copy failed: use download") "'}"
 "function disp(o){post('/api/display',{on:o}).then(load)}"
 "function clearPower(){if(confirm('" TR("Cancellare lo storico dei blackout?", "Clear the outage history?") "'))fetch('/api/power/clear',{method:'POST'}).then(power)}"
 "function dur(s){return s==null?'?':s<60?s+' s':s<3600?Math.floor(s/60)+' min':Math.floor(s/3600)+' h '+Math.floor(s%3600/60)+' min'}"
@@ -631,6 +642,19 @@ static esp_err_t power_handler(httpd_req_t *req)
     return httpd_resp_sendstr(req, buf);
 }
 
+// Plancia di Home Assistant inclusa nel firmware (EMBED_TXTFILES: termina con uno 0 in più)
+static esp_err_t dashboard_handler(httpd_req_t *req)
+{
+    extern const char dash_it_start[] asm("_binary_prese_dashboard_yaml_start");
+    extern const char dash_it_end[] asm("_binary_prese_dashboard_yaml_end");
+    extern const char dash_en_start[] asm("_binary_prese_dashboard_en_yaml_start");
+    extern const char dash_en_end[] asm("_binary_prese_dashboard_en_yaml_end");
+    const char *start = EMS_LANG_EN ? dash_en_start : dash_it_start;
+    const char *end = EMS_LANG_EN ? dash_en_end : dash_it_end;
+    httpd_resp_set_type(req, "text/yaml; charset=utf-8");
+    return httpd_resp_send(req, start, end - start - 1);
+}
+
 static esp_err_t power_clear_handler(httpd_req_t *req)
 {
     power_log_clear();
@@ -676,6 +700,7 @@ esp_err_t webserver_start(void)
         { .uri = "/api/display",        .method = HTTP_POST, .handler = display_handler },
         { .uri = "/api/power",          .method = HTTP_GET,  .handler = power_handler },
         { .uri = "/api/power/clear",    .method = HTTP_POST, .handler = power_clear_handler },
+        { .uri = "/ha/dashboard.yaml",  .method = HTTP_GET,  .handler = dashboard_handler },
         { .uri = "/wifi",               .method = HTTP_GET,  .handler = wifi_page_handler },
         { .uri = "/api/wifi/status",    .method = HTTP_GET,  .handler = wifi_status_handler },
         { .uri = "/api/wifi/scan",      .method = HTTP_GET,  .handler = wifi_scan_handler },

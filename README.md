@@ -137,6 +137,7 @@ docs/images          screenshots and OLED animations
 tools/oled_preview   render the OLED screens on a PC (same C code as the firmware)
 tools/field_log.py   log the board to CSV during the field test
 tools/power_log_test tests of the outage history on a PC
+tools/home_assistant ready-made Home Assistant dashboard for the outlets
 ```
 
 ## ⚠️ Safety

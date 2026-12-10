@@ -1,0 +1,764 @@
+# Plancia "Prese" per Home Assistant (EMS KC868-A6).
+# Impostazioni -> Plance -> Aggiungi plancia -> Nuova plancia da zero; aprila,
+# matita -> menu a tre puntini -> Editor di configurazione grezza, incolla tutto e salva.
+title: Prese
+views:
+  - title: Prese
+    path: prese
+    icon: "mdi:power-socket-eu"
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: Impianto
+            heading_style: title
+          - type: tile
+            entity: sensor.ems_kc868_a6_stato
+            name: Stato
+            grid_options:
+              columns: 12
+          - type: tile
+            entity: sensor.ems_kc868_a6_potenza_rete
+            name: Rete
+            vertical: true
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.ems_kc868_a6_potenza_fv
+            name: Fotovoltaico
+            vertical: true
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.ems_kc868_a6_consumo_casa
+            name: Casa
+            vertical: true
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.ems_kc868_a6_ultimo_evento
+            name: Ultimo evento
+            grid_options:
+              columns: 12
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load1_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load1_name') }}\nRelè 1 · priorità {{ states('number.ems_load1_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load1_state
+            name: Stato
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load1_power
+            name: Potenza
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load1_mode
+            name: Modalità attuale
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load1_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: button
+            name: Spento
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load1_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: button
+            name: Acceso
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load1_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load1_remeasure
+            name: Rimisura la potenza
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load1_used
+            name: "Presa non usata: tocca per usarla"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load2_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load2_name') }}\nRelè 2 · priorità {{ states('number.ems_load2_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load2_state
+            name: Stato
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load2_power
+            name: Potenza
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load2_mode
+            name: Modalità attuale
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load2_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: button
+            name: Spento
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load2_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: button
+            name: Acceso
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load2_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load2_remeasure
+            name: Rimisura la potenza
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load2_used
+            name: "Presa non usata: tocca per usarla"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load3_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load3_name') }}\nRelè 3 · priorità {{ states('number.ems_load3_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load3_state
+            name: Stato
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load3_power
+            name: Potenza
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load3_mode
+            name: Modalità attuale
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load3_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: button
+            name: Spento
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load3_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: button
+            name: Acceso
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load3_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load3_remeasure
+            name: Rimisura la potenza
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load3_used
+            name: "Presa non usata: tocca per usarla"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load4_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load4_name') }}\nRelè 4 · priorità {{ states('number.ems_load4_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load4_state
+            name: Stato
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load4_power
+            name: Potenza
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load4_mode
+            name: Modalità attuale
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load4_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: button
+            name: Spento
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load4_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: button
+            name: Acceso
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load4_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load4_remeasure
+            name: Rimisura la potenza
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load4_used
+            name: "Presa non usata: tocca per usarla"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load5_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load5_name') }}\nRelè 5 · priorità {{ states('number.ems_load5_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load5_state
+            name: Stato
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load5_power
+            name: Potenza
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load5_mode
+            name: Modalità attuale
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load5_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: button
+            name: Spento
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load5_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: button
+            name: Acceso
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load5_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load5_remeasure
+            name: Rimisura la potenza
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load5_used
+            name: "Presa non usata: tocca per usarla"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load6_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load6_name') }}\nRelè 6 · priorità {{ states('number.ems_load6_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load6_state
+            name: Stato
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load6_power
+            name: Potenza
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load6_mode
+            name: Modalità attuale
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load6_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: button
+            name: Spento
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load6_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: button
+            name: Acceso
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load6_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load6_remeasure
+            name: Rimisura la potenza
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load6_used
+            name: "Presa non usata: tocca per usarla"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "off"
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Impostazioni prese
+            heading_style: title
+          - type: entities
+            title: Presa 1 (relè 1)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load1_name
+                name: Nome
+              - entity: switch.ems_load1_used
+                name: Usata
+              - entity: switch.ems_load1_hidden
+                name: Nascondi nella plancia
+              - entity: number.ems_load1_priority
+                name: Priorità (1 = più importante)
+          - type: entities
+            title: Presa 2 (relè 2)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load2_name
+                name: Nome
+              - entity: switch.ems_load2_used
+                name: Usata
+              - entity: switch.ems_load2_hidden
+                name: Nascondi nella plancia
+              - entity: number.ems_load2_priority
+                name: Priorità (1 = più importante)
+          - type: entities
+            title: Presa 3 (relè 3)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load3_name
+                name: Nome
+              - entity: switch.ems_load3_used
+                name: Usata
+              - entity: switch.ems_load3_hidden
+                name: Nascondi nella plancia
+              - entity: number.ems_load3_priority
+                name: Priorità (1 = più importante)
+          - type: entities
+            title: Presa 4 (relè 4)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load4_name
+                name: Nome
+              - entity: switch.ems_load4_used
+                name: Usata
+              - entity: switch.ems_load4_hidden
+                name: Nascondi nella plancia
+              - entity: number.ems_load4_priority
+                name: Priorità (1 = più importante)
+          - type: entities
+            title: Presa 5 (relè 5)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load5_name
+                name: Nome
+              - entity: switch.ems_load5_used
+                name: Usata
+              - entity: switch.ems_load5_hidden
+                name: Nascondi nella plancia
+              - entity: number.ems_load5_priority
+                name: Priorità (1 = più importante)
+          - type: entities
+            title: Presa 6 (relè 6)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load6_name
+                name: Nome
+              - entity: switch.ems_load6_used
+                name: Usata
+              - entity: switch.ems_load6_hidden
+                name: Nascondi nella plancia
+              - entity: number.ems_load6_priority
+                name: Priorità (1 = più importante)

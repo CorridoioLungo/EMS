@@ -105,6 +105,7 @@ All on port 80, no authentication: keep the board on a trusted network.
 | POST | `/api/display` | display on (`on=1`) or off (`on=0`); saved |
 | GET | `/api/power` | outage history and clock state |
 | POST | `/api/power/clear` | clear the outage history |
+| GET | `/ha/dashboard.yaml` | *Outlets* dashboard for Home Assistant, in the firmware's language |
 
 ## MQTT and Home Assistant (optional)
 
@@ -131,18 +132,24 @@ appears by itself, with a link to the web page:
 | Stato, Ultimo evento | sensor | text of the control state and of the last event |
 | Distacco, Problema misure | binary_sensor | load shedding in progress; meters not read |
 | *&lt;outlet&gt;* modalità | select | AUTO / OFF / ON, changes the outlet mode |
-| *&lt;outlet&gt;* | binary_sensor | relay closed |
+| *&lt;outlet&gt;* accesa | binary_sensor | relay closed |
 | *&lt;outlet&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta |
-| *&lt;outlet&gt;* potenza misurata | sensor, W | 0 until measured |
+| *&lt;outlet&gt;* potenza | sensor, W | measured power, 0 until measured |
 | *&lt;outlet&gt;* rimisura | button | forgets the measured power |
+| *&lt;outlet&gt;* usata | switch | same as *Used* on the web page (*configuration*) |
+| *&lt;outlet&gt;* nascosta | switch | hides it in the *Prese* dashboard; only for Home Assistant (*configuration*) |
+| *&lt;outlet&gt;* nome | text | outlet name, max 19 bytes (*configuration*) |
+| *&lt;outlet&gt;* priorità | number | 1–6, 1 = most important (*configuration*) |
 | the 9 control parameters | number | in the *configuration* section; same limits as the web page |
 | Display | switch | turns the display on or off |
 | Ultimo blackout, Fine ultimo blackout | sensor, timestamp | start and end of the last power outage |
 | Durata ultimo blackout | sensor, s | its duration |
 | Blackout registrati | sensor | outages in the history (*diagnostic*) |
 
-Only the outlets in use appear, with their name; enabling, disabling or renaming an outlet updates
-Home Assistant. The direction of the meters (`grid_sign`, `pv_sign`) is changed only from the web
+All 6 outlets appear, including unused ones, with their name. Entity IDs are fixed
+(`select.ems_load1_mode`, `switch.ems_load1_used`, … up to `ems_load6_…`) and do not change when
+an outlet is renamed. A ready-made dashboard with all the outlets is in
+[`tools/home_assistant`](../../tools/home_assistant). The direction of the meters (`grid_sign`, `pv_sign`) is changed only from the web
 page.
 
 **Topics** (base `ems/<id>/`, where `<id>` is `ems_` followed by the last 6 hex digits of the
@@ -153,17 +160,21 @@ board's MAC, shown on the web page):
 | `status` | board → | `online` / `offline` (last will, retained) |
 | `sensor/<name>` | board → | number, every 5 s: `grid_power`, `pv_power`, `house_power`, `voltage`, `grid_import_kwh`, `grid_export_kwh`, `pv_kwh` |
 | `ctrl` | board → | JSON `{"status","event","shedding","measure"}`, when it changes |
-| `load/<n>` | board → | JSON `{"mode","on","state","power"}` for outlet n (1–6), when it changes |
+| `load/<n>` | board → | JSON `{"mode","on","state","power","enabled","hidden","name","priority"}` for outlet n (1–6), when it changes |
 | `params` | board → | JSON with all parameters, when it changes |
 | `load/<n>/mode/set` | → board | `AUTO`, `OFF` or `ON` |
 | `load/<n>/forget` | → board | any payload: measure the outlet again |
+| `load/<n>/enabled/set` | → board | `ON` or `OFF`: outlet used or not |
+| `load/<n>/hidden/set` | → board | `ON` or `OFF`: hidden in the HA dashboard |
+| `load/<n>/name/set` | → board | new name (characters `" \ < > &` become spaces) |
+| `load/<n>/priority/set` | → board | `1` to `6` |
 | `param/<key>/set` | → board | new value (e.g. `param/margin_w/set` → `250`); out-of-range values are ignored |
 | `power` | board → | JSON `{"count","start","end","duration_s","start_approx_s","rtc","time_valid"}`, times in ISO UTC, `null` if unknown |
 | `display` | board → | `ON` / `OFF` |
 | `display/set` | → board | `ON` or `OFF` |
 
-Values are published only when valid: without the grid meter there are no grid values, without
-the PV meter no PV values. Everything is also republished every 5 minutes and at each reconnection.
+When a meter is missing, its powers (and the house load) become `None`, i.e. *unknown* in Home
+Assistant, instead of staying at the last value; energies stay at the last value. Everything is also republished every 5 minutes and at each reconnection.
 
 ## Power outage history
 

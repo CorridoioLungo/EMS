@@ -81,5 +81,10 @@ outlets (1200, 0, 450 and 250 W).
 Optional. In the *MQTT / Home Assistant* card enter the broker address (e.g.
 `mqtt://192.168.1.10`), user and password and press *Salva e collega*: the card shows whether the board is
 connected, and the board appears in Home Assistant as a device with measurements, outlets
-(mode, state, measured power, re-measure) and parameters. Details in
-[FIRMWARE.md](FIRMWARE.md#mqtt-and-home-assistant-optional).
+(mode, state, measured power, re-measure, used, hidden, name, priority) and parameters.
+
+In the same card, **Copy dashboard** (or *download*) gets the ready-made *Outlets* dashboard: in
+Home Assistant create a new dashboard from scratch, open the *Raw configuration editor*, paste and
+save. It shows a card per outlet with state, power and Auto / Off / On buttons, and the settings of
+all outlets below. Details in [FIRMWARE.md](FIRMWARE.md#mqtt-and-home-assistant-optional) and in
+[tools/home_assistant](../../tools/home_assistant).

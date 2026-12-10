@@ -106,6 +106,7 @@ Tutto sulla porta 80, senza autenticazione: tieni la scheda su una rete fidata.
 | POST | `/api/display` | display acceso (`on=1`) o spento (`on=0`); resta salvato |
 | GET | `/api/power` | storico dei blackout e stato dell'orologio |
 | POST | `/api/power/clear` | cancella lo storico dei blackout |
+| GET | `/ha/dashboard.yaml` | plancia *Prese* per Home Assistant, nella lingua del firmware |
 
 ## MQTT e Home Assistant (facoltativi)
 
@@ -131,18 +132,24 @@ dispositivo *EMS KC868-A6*, con il link alla pagina web:
 | Stato, Ultimo evento | sensor | testo dello stato del controllo e dell'ultimo evento |
 | Distacco, Problema misure | binary_sensor | distacco in corso; misuratori non letti |
 | *&lt;presa&gt;* modalità | select | AUTO / OFF / ON, cambia la modalità della presa |
-| *&lt;presa&gt;* | binary_sensor | relè chiuso |
+| *&lt;presa&gt;* accesa | binary_sensor | relè chiuso |
 | *&lt;presa&gt;* stato | sensor | non usata, in prova, in misura, accesa, non assorbe, spenta |
-| *&lt;presa&gt;* potenza misurata | sensor, W | 0 finché non è misurata |
+| *&lt;presa&gt;* potenza | sensor, W | potenza misurata, 0 finché non è misurata |
 | *&lt;presa&gt;* rimisura | button | dimentica la potenza misurata |
+| *&lt;presa&gt;* usata | switch | come *Usata* della pagina web (*configurazione*) |
+| *&lt;presa&gt;* nascosta | switch | la nasconde nella plancia *Prese*; vale solo per Home Assistant (*configurazione*) |
+| *&lt;presa&gt;* nome | text | nome della presa, max 19 byte (*configurazione*) |
+| *&lt;presa&gt;* priorità | number | 1–6, 1 = più importante (*configurazione*) |
 | i 9 parametri del controllo | number | nella sezione *configurazione*; stessi limiti della pagina web |
 | Display | switch | accende o spegne il display |
 | Ultimo blackout, Fine ultimo blackout | sensor, timestamp | inizio e fine dell'ultimo blackout |
 | Durata ultimo blackout | sensor, s | la sua durata |
 | Blackout registrati | sensor | blackout nello storico (*diagnostica*) |
 
-Compaiono solo le prese usate, con il loro nome; abilitare, disabilitare o rinominare una presa
-aggiorna Home Assistant. Il verso dei misuratori (`grid_sign`, `pv_sign`) si cambia solo dalla
+Compaiono tutte e 6 le prese, anche quelle non usate, con il loro nome. Gli ID delle entità sono
+fissi (`select.ems_load1_mode`, `switch.ems_load1_used`, …, fino a `ems_load6_…`) e non cambiano
+quando una presa viene rinominata. La plancia pronta con tutte le prese è in
+[`tools/home_assistant`](../../tools/home_assistant). Il verso dei misuratori (`grid_sign`, `pv_sign`) si cambia solo dalla
 pagina web.
 
 **Topic** (base `ems/<id>/`, dove `<id>` è `ems_` seguito dalle ultime 6 cifre esadecimali del MAC
@@ -153,17 +160,21 @@ della scheda, mostrato nella pagina web):
 | `status` | scheda → | `online` / `offline` (last will, retained) |
 | `sensor/<nome>` | scheda → | numero, ogni 5 s: `grid_power`, `pv_power`, `house_power`, `voltage`, `grid_import_kwh`, `grid_export_kwh`, `pv_kwh` |
 | `ctrl` | scheda → | JSON `{"status","event","shedding","measure"}`, quando cambia |
-| `load/<n>` | scheda → | JSON `{"mode","on","state","power"}` della presa n (1–6), quando cambia |
+| `load/<n>` | scheda → | JSON `{"mode","on","state","power","enabled","hidden","name","priority"}` della presa n (1–6), quando cambia |
 | `params` | scheda → | JSON con tutti i parametri, quando cambia |
 | `load/<n>/mode/set` | → scheda | `AUTO`, `OFF` o `ON` |
 | `load/<n>/forget` | → scheda | qualunque contenuto: rimisura la presa |
+| `load/<n>/enabled/set` | → scheda | `ON` o `OFF`: presa usata o no |
+| `load/<n>/hidden/set` | → scheda | `ON` o `OFF`: nascosta nella plancia di HA |
+| `load/<n>/name/set` | → scheda | nuovo nome (caratteri `" \ < > &` sostituiti da spazi) |
+| `load/<n>/priority/set` | → scheda | da `1` a `6` |
 | `param/<nome>/set` | → scheda | nuovo valore (es. `param/margin_w/set` → `250`); valori fuori limite ignorati |
 | `power` | scheda → | JSON `{"count","start","end","duration_s","start_approx_s","rtc","time_valid"}`, orari ISO in UTC, `null` se sconosciuti |
 | `display` | scheda → | `ON` / `OFF` |
 | `display/set` | → scheda | `ON` o `OFF` |
 
-Si pubblicano solo valori validi: senza misuratore di rete niente valori di rete, senza misuratore
-FV niente valori FV. Tutto viene ripubblicato anche ogni 5 minuti e a ogni ricollegamento.
+Se manca un misuratore, le sue potenze (e il consumo casa) diventano `None`, cioè *sconosciuto* in
+Home Assistant, invece di restare all'ultimo valore; le energie restano all'ultimo valore. Tutto viene ripubblicato anche ogni 5 minuti e a ogni ricollegamento.
 
 ## Storico dei blackout
 

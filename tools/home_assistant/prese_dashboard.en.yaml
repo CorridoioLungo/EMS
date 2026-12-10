@@ -1,0 +1,764 @@
+# "Outlets" dashboard for Home Assistant (EMS KC868-A6).
+# Settings -> Dashboards -> Add dashboard -> New dashboard from scratch; open it,
+# pencil -> three-dot menu -> Raw configuration editor, paste everything and save.
+title: Outlets
+views:
+  - title: Outlets
+    path: prese
+    icon: "mdi:power-socket-eu"
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: heading
+            heading: System
+            heading_style: title
+          - type: tile
+            entity: sensor.ems_kc868_a6_stato
+            name: State
+            grid_options:
+              columns: 12
+          - type: tile
+            entity: sensor.ems_kc868_a6_potenza_rete
+            name: Grid
+            vertical: true
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.ems_kc868_a6_potenza_fv
+            name: PV
+            vertical: true
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.ems_kc868_a6_consumo_casa
+            name: House
+            vertical: true
+            grid_options:
+              columns: 4
+          - type: tile
+            entity: sensor.ems_kc868_a6_ultimo_evento
+            name: Last event
+            grid_options:
+              columns: 12
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load1_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load1_name') }}\nRelay 1 · priority {{ states('number.ems_load1_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load1_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load1_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load1_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load1_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load1_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load1_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load1_remeasure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load1_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load1_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load2_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load2_name') }}\nRelay 2 · priority {{ states('number.ems_load2_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load2_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load2_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load2_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load2_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load2_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load2_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load2_remeasure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load2_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load2_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load3_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load3_name') }}\nRelay 3 · priority {{ states('number.ems_load3_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load3_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load3_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load3_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load3_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load3_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load3_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load3_remeasure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load3_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load3_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load4_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load4_name') }}\nRelay 4 · priority {{ states('number.ems_load4_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load4_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load4_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load4_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load4_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load4_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load4_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load4_remeasure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load4_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load4_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load5_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load5_name') }}\nRelay 5 · priority {{ states('number.ems_load5_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load5_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load5_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load5_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load5_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load5_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load5_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load5_remeasure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load5_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load5_used
+                state: "off"
+      - type: grid
+        visibility:
+          - condition: state
+            entity: switch.ems_load6_hidden
+            state: "off"
+        cards:
+          - type: markdown
+            text_only: true
+            content: "## {{ states('text.ems_load6_name') }}\nRelay 6 · priority {{ states('number.ems_load6_priority') | int(0) }}"
+          - type: tile
+            entity: sensor.ems_load6_state
+            name: State
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.ems_load6_power
+            name: Power
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: select.ems_load6_mode
+            name: Current mode
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: button
+            name: Auto
+            icon: "mdi:solar-power-variant"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load6_mode
+              data:
+                option: AUTO
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: button
+            name: "Off"
+            icon: "mdi:power-off"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load6_mode
+              data:
+                option: "OFF"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: button
+            name: "On"
+            icon: "mdi:power"
+            show_state: false
+            tap_action:
+              action: perform-action
+              perform_action: select.select_option
+              target:
+                entity_id: select.ems_load6_mode
+              data:
+                option: "ON"
+            grid_options:
+              columns: 4
+              rows: 2
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: tile
+            entity: button.ems_load6_remeasure
+            name: Measure power again
+            hide_state: true
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "on"
+          - type: tile
+            entity: switch.ems_load6_used
+            name: "Outlet not used: tap to use it"
+            hide_state: true
+            tap_action:
+              action: toggle
+            grid_options:
+              columns: 12
+            visibility:
+              - condition: state
+                entity: switch.ems_load6_used
+                state: "off"
+      - type: grid
+        column_span: 3
+        cards:
+          - type: heading
+            heading: Outlet settings
+            heading_style: title
+          - type: entities
+            title: Outlet 1 (relay 1)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load1_name
+                name: Name
+              - entity: switch.ems_load1_used
+                name: Used
+              - entity: switch.ems_load1_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_load1_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 2 (relay 2)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load2_name
+                name: Name
+              - entity: switch.ems_load2_used
+                name: Used
+              - entity: switch.ems_load2_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_load2_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 3 (relay 3)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load3_name
+                name: Name
+              - entity: switch.ems_load3_used
+                name: Used
+              - entity: switch.ems_load3_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_load3_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 4 (relay 4)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load4_name
+                name: Name
+              - entity: switch.ems_load4_used
+                name: Used
+              - entity: switch.ems_load4_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_load4_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 5 (relay 5)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load5_name
+                name: Name
+              - entity: switch.ems_load5_used
+                name: Used
+              - entity: switch.ems_load5_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_load5_priority
+                name: Priority (1 = most important)
+          - type: entities
+            title: Outlet 6 (relay 6)
+            state_color: true
+            show_header_toggle: false
+            grid_options:
+              columns: 12
+            entities:
+              - entity: text.ems_load6_name
+                name: Name
+              - entity: switch.ems_load6_used
+                name: Used
+              - entity: switch.ems_load6_hidden
+                name: Hide in the dashboard
+              - entity: number.ems_load6_priority
+                name: Priority (1 = most important)

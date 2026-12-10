@@ -5,6 +5,19 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### Outlets and energy in Home Assistant
+- All 6 outlets are published to Home Assistant, also unused ones, with new controls: *used*,
+  *hidden* (for the dashboard only), *name* and *priority*. Entity IDs are fixed
+  (`ems_load1_…`), so renaming an outlet does not break dashboards.
+- Ready-made *Prese* dashboard (Italian and English, from `tools/home_assistant/gen_dashboard.py`):
+  a card per outlet with state, power and Auto / Off / On buttons, hidden when *hidden* is on, and
+  the settings of all outlets below. It is built into the firmware: the web page has *Copy
+  dashboard* and *download* (`/ha/dashboard.yaml`), to paste in Home Assistant's raw editor.
+- The general sensors used by the dashboard also get fixed entity IDs (`sensor.ems_kc868_a6_…`),
+  the same in the Italian and English firmware.
+- A missing meter now makes its powers *unknown* in Home Assistant instead of leaving the last
+  value (the 3 kW of solar left over from a simulation kept showing in the Energy dashboard).
+
 ### DAC1100 V2 meter
 - The DAC1100 V2 works in place of the SDM120M and is recognised by itself (frequency at `0x0030`
   instead of `0x0046`): energies are read from `0x0500`/`0x0502`. The web page shows the model of

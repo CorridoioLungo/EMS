@@ -5,9 +5,14 @@
  *   status                      online / offline (LWT)
  *   sensor/<nome>               misure: grid_power, pv_power, house_power, voltage, energie
  *   ctrl                        JSON: stato del controllo, ultimo evento, distacco, misure
- *   load/<n>                    JSON per presa: modalità, accesa, stato, potenza misurata
+ *   load/<n>                    JSON per presa: modalità, accesa, stato, potenza misurata,
+ *                               usata, nascosta, nome, priorità (tutte e 6, anche non usate)
  *   load/<n>/mode/set           comando: AUTO / OFF / ON
  *   load/<n>/forget             comando: rimisura la presa
+ *   load/<n>/enabled/set        comando: ON / OFF (presa usata)
+ *   load/<n>/hidden/set         comando: ON / OFF (nascosta nella plancia di HA; solo per HA)
+ *   load/<n>/name/set           comando: nuovo nome (max 19 byte)
+ *   load/<n>/priority/set       comando: 1..6
  *   params                      JSON con tutti i parametri
  *   param/<nome>/set            comando: nuovo valore di un parametro
  *   power                       JSON: ultimo blackout (inizio, fine, durata) e orologio
@@ -51,6 +56,7 @@ static volatile bool need_announce;          // appena collegato: discovery e st
 static char dev_id[24], base[40], status_topic[64];
 static char cfg_uri[128], cfg_user[64], cfg_pass[64];
 static char last_error[48];
+static volatile uint8_t hidden_mask;           // prese nascoste nella plancia di HA (bit 0 = presa 1)
 
 // ---------------------------------------------------------------------------
 // Utilità
@@ -132,18 +138,19 @@ static void discovery(const char *component, const char *object, const char *fie
     pub(topic_buf, payload_buf, true);
 }
 
+// id: entity_id fisso alla prima comparsa in HA, uguale in italiano e in inglese (la plancia lo usa)
 typedef struct {
-    const char *key, *name, *unit, *device_class, *state_class;
+    const char *key, *name, *unit, *device_class, *state_class, *id;
 } sensor_def_t;
 
 static const sensor_def_t sensors[] = {
-    { "grid_power",      TR("Potenza rete", "Grid power"),      "W",   "power",   "measurement" },
-    { "pv_power",        TR("Potenza FV", "PV power"),        "W",   "power",   "measurement" },
-    { "house_power",     TR("Consumo casa", "House load"),      "W",   "power",   "measurement" },
-    { "voltage",         TR("Tensione rete", "Grid voltage"),     "V",   "voltage", "measurement" },
-    { "grid_import_kwh", TR("Energia prelevata", "Energy imported"), "kWh", "energy",  "total_increasing" },
-    { "grid_export_kwh", TR("Energia immessa", "Energy exported"),   "kWh", "energy",  "total_increasing" },
-    { "pv_kwh",          TR("Energia prodotta", "Energy produced"),  "kWh", "energy",  "total_increasing" },
+    { "grid_power",      TR("Potenza rete", "Grid power"),      "W",   "power",   "measurement", "potenza_rete" },
+    { "pv_power",        TR("Potenza FV", "PV power"),        "W",   "power",   "measurement", "potenza_fv" },
+    { "house_power",     TR("Consumo casa", "House load"),      "W",   "power",   "measurement", "consumo_casa" },
+    { "voltage",         TR("Tensione rete", "Grid voltage"),     "V",   "voltage", "measurement", "tensione_rete" },
+    { "grid_import_kwh", TR("Energia prelevata", "Energy imported"), "kWh", "energy",  "total_increasing", "energia_prelevata" },
+    { "grid_export_kwh", TR("Energia immessa", "Energy exported"),   "kWh", "energy",  "total_increasing", "energia_immessa" },
+    { "pv_kwh",          TR("Energia prodotta", "Energy produced"),  "kWh", "energy",  "total_increasing", "energia_prodotta" },
 };
 #define SENSOR_COUNT (int)(sizeof(sensors) / sizeof(sensors[0]))
 
@@ -153,16 +160,17 @@ static void announce_fixed(void)
     for (int i = 0; i < SENSOR_COUNT; i++) {
         const sensor_def_t *s = &sensors[i];
         snprintf(f, sizeof(f),
-                 "\"name\":\"%s\",\"stat_t\":\"%s/sensor/%s\",\"unit_of_meas\":\"%s\",\"dev_cla\":\"%s\",\"stat_cla\":\"%s\"",
-                 s->name, base, s->key, s->unit, s->device_class, s->state_class);
+                 "\"name\":\"%s\",\"stat_t\":\"%s/sensor/%s\",\"unit_of_meas\":\"%s\",\"dev_cla\":\"%s\",\"stat_cla\":\"%s\","
+                 "\"default_entity_id\":\"sensor.ems_kc868_a6_%s\"",
+                 s->name, base, s->key, s->unit, s->device_class, s->state_class, s->id);
         discovery("sensor", s->key, f);
     }
 
     snprintf(f, sizeof(f), "\"name\":\"" TR("Stato", "State") "\",\"stat_t\":\"%s/ctrl\",\"val_tpl\":\"{{ value_json.status }}\","
-             "\"ic\":\"mdi:state-machine\"", base);
+             "\"ic\":\"mdi:state-machine\",\"default_entity_id\":\"sensor.ems_kc868_a6_stato\"", base);
     discovery("sensor", "status", f);
     snprintf(f, sizeof(f), "\"name\":\"" TR("Ultimo evento", "Last event") "\",\"stat_t\":\"%s/ctrl\",\"val_tpl\":\"{{ value_json.event }}\","
-             "\"ic\":\"mdi:message-text-outline\"", base);
+             "\"ic\":\"mdi:message-text-outline\",\"default_entity_id\":\"sensor.ems_kc868_a6_ultimo_evento\"", base);
     discovery("sensor", "event", f);
     snprintf(f, sizeof(f), "\"name\":\"" TR("Distacco", "Load shedding") "\",\"stat_t\":\"%s/ctrl\",\"dev_cla\":\"problem\","
              "\"val_tpl\":\"{{ 'ON' if value_json.shedding else 'OFF' }}\"", base);
@@ -202,41 +210,78 @@ static void announce_fixed(void)
     }
 }
 
-// Entità di una presa: pubblicate se usata, cancellate se non usata
+// Entità di una presa: sempre tutte e 6, anche non usate (si attivano da HA con "usata").
+// default_entity_id fisso: gli ID restano gli stessi anche quando la presa cambia nome.
 static void announce_load(int i, const settings_t *s)
 {
     const load_cfg_t *c = &s->load[i];
-    char obj[24], name[64], f[512];
+    char obj[32], name[64], f[640];
     json_str(name, sizeof(name), c->name);
     name[strlen(name) - 1] = 0;   // senza la virgoletta finale: si aggiunge il resto del nome
-    const bool on = c->enabled;
     int n = i + 1;
 
-    snprintf(obj, sizeof(obj), "load%d_mode", n);
-    snprintf(f, sizeof(f), "\"name\":%s " TR("modalità", "mode") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.mode }}\","
-             "\"cmd_t\":\"%s/load/%d/mode/set\",\"ops\":[\"AUTO\",\"OFF\",\"ON\"],\"ic\":\"mdi:tune-variant\"",
-             name, base, n, base, n);
-    discovery("select", obj, on ? f : NULL);
+#define LOAD_ENTITY(component, suffix, fmt, ...) do { \
+        snprintf(obj, sizeof(obj), "load%d_%s", n, suffix); \
+        snprintf(f, sizeof(f), fmt ",\"default_entity_id\":\"" component ".ems_load%d_%s\"", __VA_ARGS__, n, suffix); \
+        discovery(component, obj, f); \
+    } while (0)
 
-    snprintf(obj, sizeof(obj), "load%d_on", n);
-    snprintf(f, sizeof(f), "\"name\":%s\",\"stat_t\":\"%s/load/%d\",\"dev_cla\":\"power\","
-             "\"val_tpl\":\"{{ 'ON' if value_json.on else 'OFF' }}\"", name, base, n);
-    discovery("binary_sensor", obj, on ? f : NULL);
+    LOAD_ENTITY("select", "mode", "\"name\":%s " TR("modalità", "mode") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.mode }}\","
+                "\"cmd_t\":\"%s/load/%d/mode/set\",\"ops\":[\"AUTO\",\"OFF\",\"ON\"],\"ic\":\"mdi:tune-variant\"",
+                name, base, n, base, n);
+    LOAD_ENTITY("binary_sensor", "on", "\"name\":%s " TR("accesa", "on") "\",\"stat_t\":\"%s/load/%d\",\"dev_cla\":\"power\","
+                "\"val_tpl\":\"{{ 'ON' if value_json.on else 'OFF' }}\"", name, base, n);
+    LOAD_ENTITY("sensor", "state", "\"name\":%s " TR("stato", "state") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.state }}\","
+                "\"ic\":\"mdi:information-outline\"", name, base, n);
+    LOAD_ENTITY("sensor", "power", "\"name\":%s " TR("potenza", "power") "\",\"stat_t\":\"%s/load/%d\",\"unit_of_meas\":\"W\","
+                "\"dev_cla\":\"power\",\"stat_cla\":\"measurement\",\"val_tpl\":\"{{ value_json.power }}\"", name, base, n);
+    LOAD_ENTITY("button", "remeasure", "\"name\":%s " TR("rimisura", "re-measure") "\",\"cmd_t\":\"%s/load/%d/forget\",\"pl_prs\":\"PRESS\","
+                "\"ic\":\"mdi:refresh\"", name, base, n);
+    LOAD_ENTITY("switch", "used", "\"name\":%s " TR("usata", "used") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ 'ON' if value_json.enabled else 'OFF' }}\","
+                "\"cmd_t\":\"%s/load/%d/enabled/set\",\"ent_cat\":\"config\",\"ic\":\"mdi:power-socket-eu\"", name, base, n, base, n);
+    LOAD_ENTITY("switch", "hidden", "\"name\":%s " TR("nascosta", "hidden") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ 'ON' if value_json.hidden else 'OFF' }}\","
+                "\"cmd_t\":\"%s/load/%d/hidden/set\",\"ent_cat\":\"config\",\"ic\":\"mdi:eye-off-outline\"", name, base, n, base, n);
+    LOAD_ENTITY("text", "name", "\"name\":%s " TR("nome", "name") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.name }}\","
+                "\"cmd_t\":\"%s/load/%d/name/set\",\"min\":1,\"max\":%d,\"ent_cat\":\"config\",\"ic\":\"mdi:rename\"",
+                name, base, n, base, n, LOAD_NAME_LEN - 1);
+    LOAD_ENTITY("number", "priority", "\"name\":%s " TR("priorità", "priority") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.priority }}\","
+                "\"cmd_t\":\"%s/load/%d/priority/set\",\"min\":1,\"max\":%d,\"step\":1,\"mode\":\"box\",\"ent_cat\":\"config\","
+                "\"ic\":\"mdi:sort-numeric-ascending\"", name, base, n, base, n, LOAD_COUNT);
+#undef LOAD_ENTITY
+}
 
-    snprintf(obj, sizeof(obj), "load%d_state", n);
-    snprintf(f, sizeof(f), "\"name\":%s " TR("stato", "state") "\",\"stat_t\":\"%s/load/%d\",\"val_tpl\":\"{{ value_json.state }}\","
-             "\"ic\":\"mdi:information-outline\"", name, base, n);
-    discovery("sensor", obj, on ? f : NULL);
+// Nome dato da HA: caratteri sicuri, al massimo LOAD_NAME_LEN-1 byte senza spezzare l'UTF-8
+static bool clean_name(const char *in, char *out, size_t size)
+{
+    size_t n = 0;
+    for (const char *p = in; *p && n < size - 1; p++) {
+        unsigned char c = (unsigned char)*p;
+        if (c < 0x20 || c == '"' || c == '\\' || c == '<' || c == '>' || c == '&') c = ' ';
+        out[n++] = (char)c;
+    }
+    size_t start = n;
+    while (start > 0 && ((unsigned char)out[start - 1] & 0xC0) == 0x80) start--;
+    if (start > 0 && ((unsigned char)out[start - 1] & 0x80)) {
+        unsigned char lead = (unsigned char)out[start - 1];
+        size_t need = (lead & 0xE0) == 0xC0 ? 2 : (lead & 0xF0) == 0xE0 ? 3 : (lead & 0xF8) == 0xF0 ? 4 : 1;
+        if (n - (start - 1) < need) n = start - 1;
+    }
+    out[n] = 0;
+    while (n > 0 && out[n - 1] == ' ') out[--n] = 0;
+    size_t lead = 0;
+    while (out[lead] == ' ') lead++;
+    if (lead) memmove(out, out + lead, n - lead + 1);
+    return out[0] != 0;
+}
 
-    snprintf(obj, sizeof(obj), "load%d_power", n);
-    snprintf(f, sizeof(f), "\"name\":%s " TR("potenza misurata", "measured power") "\",\"stat_t\":\"%s/load/%d\",\"unit_of_meas\":\"W\","
-             "\"dev_cla\":\"power\",\"val_tpl\":\"{{ value_json.power }}\"", name, base, n);
-    discovery("sensor", obj, on ? f : NULL);
-
-    snprintf(obj, sizeof(obj), "load%d_forget", n);
-    snprintf(f, sizeof(f), "\"name\":%s " TR("rimisura", "re-measure") "\",\"cmd_t\":\"%s/load/%d/forget\",\"pl_prs\":\"PRESS\","
-             "\"ic\":\"mdi:refresh\"", name, base, n);
-    discovery("button", obj, on ? f : NULL);
+static void save_hidden(uint8_t mask)
+{
+    hidden_mask = mask;
+    nvs_handle_t h;
+    if (nvs_open(NVS_NS, NVS_READWRITE, &h) != ESP_OK) return;
+    nvs_set_u8(h, "hide", mask);
+    nvs_commit(h);
+    nvs_close(h);
 }
 
 // ---------------------------------------------------------------------------
@@ -244,7 +289,7 @@ static void announce_load(int i, const settings_t *s)
 // ---------------------------------------------------------------------------
 static void handle_command(const char *topic, int topic_len, const char *data, int data_len)
 {
-    char t[128], d[24];
+    char t[128], d[64];
     if (topic_len >= (int)sizeof(t) || data_len >= (int)sizeof(d)) return;
     memcpy(t, topic, topic_len);
     t[topic_len] = 0;
@@ -269,6 +314,29 @@ static void handle_command(const char *topic, int topic_len, const char *data, i
             ESP_LOGI(TAG, "Presa %d: modalità %s da MQTT", n, d);
         } else if (strcmp(what, "forget") == 0) {
             controller_forget_load(n - 1);
+        } else if (strcmp(what, "enabled/set") == 0 || strcmp(what, "priority/set") == 0
+                   || strcmp(what, "name/set") == 0) {
+            settings_t s;
+            settings_get(&s);
+            load_cfg_t *c = &s.load[n - 1];
+            if (what[0] == 'e') {
+                c->enabled = strcasecmp(d, "ON") == 0;
+                ESP_LOGI(TAG, "Presa %d: %s da MQTT", n, c->enabled ? "usata" : "non usata");
+            } else if (what[0] == 'p') {
+                int p = atoi(d);
+                if (p < 1 || p > LOAD_COUNT) { ESP_LOGW(TAG, "Priorità non valida: %s", d); return; }
+                c->priority = (uint8_t)p;
+                ESP_LOGI(TAG, "Presa %d: priorità %d da MQTT", n, p);
+            } else {
+                char name[LOAD_NAME_LEN];
+                if (!clean_name(d, name, sizeof(name))) return;
+                strcpy(c->name, name);
+                ESP_LOGI(TAG, "Presa %d: nuovo nome da MQTT", n);
+            }
+            settings_set(&s);
+        } else if (strcmp(what, "hidden/set") == 0) {
+            uint8_t bit = 1u << (n - 1);
+            save_hidden(strcasecmp(d, "ON") == 0 ? (hidden_mask | bit) : (hidden_mask & ~bit));
         }
         return;
     }
@@ -316,7 +384,8 @@ static void mqtt_event_handler(void *arg, esp_event_base_t ev_base, int32_t even
         last_error[0] = 0;
         ESP_LOGI(TAG, "Collegato al broker");
         esp_mqtt_client_publish(event->client, status_topic, "online", 0, 1, 1);
-        const char *subs[] = { "load/+/mode/set", "load/+/forget", "param/+/set", "relay/+/set", "display/set" };
+        const char *subs[] = { "load/+/mode/set", "load/+/forget", "load/+/enabled/set", "load/+/hidden/set",
+                               "load/+/name/set", "load/+/priority/set", "param/+/set", "relay/+/set", "display/set" };
         for (size_t i = 0; i < sizeof(subs) / sizeof(subs[0]); i++) {
             char sub[80];
             snprintf(sub, sizeof(sub), "%s/%s", base, subs[i]);
@@ -410,6 +479,8 @@ esp_err_t mqtt_manager_init(const char *fallback_uri, const char *fallback_user,
             nvs_get(h, "user", cfg_user, sizeof(cfg_user));
             nvs_get(h, "pass", cfg_pass, sizeof(cfg_pass));
         }
+        uint8_t mask = 0;
+        if (nvs_get_u8(h, "hide", &mask) == ESP_OK) hidden_mask = mask;
         nvs_close(h);
     }
     if (!saved) {
@@ -471,7 +542,7 @@ static void pub_if_changed(const char *topic, const char *payload, char *last, s
 void mqtt_manager_tick(void)
 {
     static int cycle;
-    static char last_load[LOAD_COUNT][160], last_ctrl[192], last_params[384];
+    static char last_load[LOAD_COUNT][256], last_ctrl[192], last_params[384];
     static char load_sig[LOAD_COUNT][LOAD_NAME_LEN + 4];
     cycle++;
     if (!connected) return;
@@ -485,13 +556,13 @@ void mqtt_manager_tick(void)
         announce_fixed();
         for (int i = 0; i < LOAD_COUNT; i++) {
             announce_load(i, &s);
-            snprintf(load_sig[i], sizeof(load_sig[i]), "%d%s", s.load[i].enabled, s.load[i].name);
+            snprintf(load_sig[i], sizeof(load_sig[i]), "%s", s.load[i].name);
         }
         ESP_LOGI(TAG, "Discovery Home Assistant pubblicata");
     } else {
-        for (int i = 0; i < LOAD_COUNT; i++) {   // presa abilitata, disabilitata o rinominata
+        for (int i = 0; i < LOAD_COUNT; i++) {   // presa rinominata: nomi delle entità da aggiornare
             char sig[LOAD_NAME_LEN + 4];
-            snprintf(sig, sizeof(sig), "%d%s", s.load[i].enabled, s.load[i].name);
+            snprintf(sig, sizeof(sig), "%s", s.load[i].name);
             if (strcmp(sig, load_sig[i]) != 0) {
                 announce_load(i, &s);
                 strcpy(load_sig[i], sig);
@@ -506,34 +577,43 @@ void mqtt_manager_tick(void)
     controller_get(c);
     char t[80], buf[384], txt[160];
 
-    // Misure ogni 5 s (solo valori validi: niente da pubblicare se manca la misura)
+    // Misure ogni 5 s. Se manca la misura: potenze e tensione diventano "None" (in HA "sconosciuto",
+    // non l'ultimo valore rimasto); le energie restano all'ultimo valore, sono contatori.
     if (cycle % 5 == 0 || force) {
         meter_data_t m;
         meter_get(&m);
         char v[24];
-        struct { const char *key; float val; bool ok; const char *fmt; } vals[] = {
-            { "grid_power",      m.grid_w,          c->measure_ok, "%.0f" },
-            { "house_power",     m.house_w,         c->measure_ok, "%.0f" },
-            { "voltage",         m.voltage,         c->measure_ok, "%.1f" },
-            { "grid_import_kwh", m.grid_import_kwh, c->measure_ok, "%.3f" },
-            { "grid_export_kwh", m.grid_export_kwh, c->measure_ok, "%.3f" },
-            { "pv_power",        m.pv_w,            m.pv_ok,       "%.0f" },
-            { "pv_kwh",          m.pv_kwh,          m.pv_ok,       "%.3f" },
+        struct { const char *key; float val; bool ok; const char *fmt; bool counter; } vals[] = {
+            { "grid_power",      m.grid_w,          c->measure_ok, "%.0f", false },
+            { "house_power",     m.house_w,         c->measure_ok, "%.0f", false },
+            { "voltage",         m.voltage,         c->measure_ok, "%.1f", false },
+            { "grid_import_kwh", m.grid_import_kwh, c->measure_ok, "%.3f", true },
+            { "grid_export_kwh", m.grid_export_kwh, c->measure_ok, "%.3f", true },
+            { "pv_power",        m.pv_w,            m.pv_ok,       "%.0f", false },
+            { "pv_kwh",          m.pv_kwh,          m.pv_ok,       "%.3f", true },
         };
         for (size_t i = 0; i < sizeof(vals) / sizeof(vals[0]); i++) {
-            if (!vals[i].ok || isnan(vals[i].val)) continue;
+            bool missing = !vals[i].ok || isnan(vals[i].val);
+            if (missing && vals[i].counter) continue;
             snprintf(t, sizeof(t), "%s/sensor/%s", base, vals[i].key);
-            snprintf(v, sizeof(v), vals[i].fmt, vals[i].val);
+            if (missing) snprintf(v, sizeof(v), "None");
+            else snprintf(v, sizeof(v), vals[i].fmt, vals[i].val);
             pub(t, v, true);
         }
     }
 
     for (int i = 0; i < LOAD_COUNT; i++) {
         const load_status_t *l = &c->load[i];
-        if (!s.load[i].enabled) continue;   // dalle impostazioni: il controllo si aggiorna un ciclo dopo
+        const load_cfg_t *lc = &s.load[i];   // usata, nome, priorità dalle impostazioni: il controllo li vede un ciclo dopo
         static const char *modes[] = { "AUTO", "OFF", "ON" };
-        snprintf(buf, sizeof(buf), "{\"mode\":\"%s\",\"on\":%d,\"state\":\"%s\",\"power\":%d}",
-                 modes[l->mode <= 2 ? l->mode : 0], l->on, load_state_text(l), l->learned ? l->power_w : 0);
+        char lname[48];
+        json_str(lname, sizeof(lname), lc->name);
+        snprintf(buf, sizeof(buf), "{\"mode\":\"%s\",\"on\":%d,\"state\":\"%s\",\"power\":%d,"
+                 "\"enabled\":%d,\"hidden\":%d,\"name\":%s,\"priority\":%d}",
+                 modes[l->mode <= 2 ? l->mode : 0], lc->enabled && l->on,
+                 lc->enabled ? load_state_text(l) : TR("non usata", "not used"),
+                 lc->enabled && l->learned ? l->power_w : 0,
+                 lc->enabled, (hidden_mask >> i) & 1, lname, lc->priority);
         snprintf(t, sizeof(t), "%s/load/%d", base, i + 1);
         pub_if_changed(t, buf, last_load[i], sizeof(last_load[i]), force);
     }

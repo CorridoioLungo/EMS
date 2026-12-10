@@ -81,5 +81,11 @@ prese (1200, 0, 450 e 250 W).
 Facoltativi. Nel riquadro *MQTT / Home Assistant* inserisci l'indirizzo del broker (es.
 `mqtt://192.168.1.10`), utente e password e premi *Salva e collega*: il riquadro mostra se la scheda è
 collegata, e in Home Assistant compare un dispositivo con misure, prese (modalità, stato, potenza
-misurata, rimisura) e parametri. Dettagli in
-[FIRMWARE.md](FIRMWARE.md#mqtt-e-home-assistant-facoltativi).
+misurata, rimisura, usata, nascosta, nome, priorità) e parametri.
+
+Nello stesso riquadro, **Copia plancia** (o *scarica*) prende la plancia *Prese* pronta: in Home
+Assistant crea una plancia nuova da zero, apri l'*Editor di configurazione grezza*, incolla e
+salva. Mostra un riquadro per presa con stato, potenza e pulsanti Auto / Spento / Acceso, e sotto
+le impostazioni di tutte le prese. Dettagli in
+[FIRMWARE.md](FIRMWARE.md#mqtt-e-home-assistant-facoltativi) e in
+[tools/home_assistant](../../tools/home_assistant).
