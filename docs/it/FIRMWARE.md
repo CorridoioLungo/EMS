@@ -67,7 +67,7 @@ server web, il DNS della configurazione WiFi e MQTT ne usano più dei 10 di defa
 | `config.h` | pin, indirizzi I2C, numero di relè, ID Modbus |
 | `settings.c` | parametri e configurazione delle prese in NVS |
 | `modbus_rtu.c` | master Modbus RTU minimale sulla RS485 (UART2, IO27/IO14) |
-| `meter.c` | lettura dei due SDM120M, oppure simulazione |
+| `meter.c` | lettura dei due misuratori (SDM120M o DAC1100 V2, riconosciuti da soli), oppure simulazione |
 | `controller.c` | controllo delle prese: priorità, prova e misura, scambio, distacco ([CONTROLLO.md](CONTROLLO.md)) |
 | `relay.c` | relè tramite il PCF8574 (I2C 0x24) |
 | `ssd1306.c` | driver OLED di base (inizializzazione, testo) |

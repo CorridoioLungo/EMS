@@ -66,7 +66,7 @@ server, the DNS of the WiFi setup and MQTT need more than the default 10).
 | `config.h` | pins, I2C addresses, relay count, Modbus IDs |
 | `settings.c` | persistent parameters and outlet configuration in NVS |
 | `modbus_rtu.c` | minimal Modbus RTU master on RS485 (UART2, IO27/IO14) |
-| `meter.c` | reads the two SDM120M, or simulates them |
+| `meter.c` | reads the two meters (SDM120M or DAC1100 V2, recognised by itself), or simulates them |
 | `controller.c` | outlet control: priorities, probing and measuring, swap, shedding ([CONTROL.md](CONTROL.md)) |
 | `relay.c` | relays through the PCF8574 (I2C 0x24) |
 | `ssd1306.c` | basic OLED driver (init, text) |

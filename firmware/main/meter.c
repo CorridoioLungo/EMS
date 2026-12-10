@@ -1,6 +1,7 @@
 /*
- * meter.c - Misure: un task legge di continuo i due SDM120M (potenza, corrente, tensione,
+ * meter.c - Misure: un task legge di continuo i due misuratori (potenza, corrente, tensione,
  * frequenza, energie) e applica il verso impostato (grid_sign / pv_sign).
+ * Modello riconosciuto dalla frequenza: SDM120M in 0x0046, DAC1100 V2 in 0x0030.
  * In simulazione calcola la rete da FV, casa e prese accese, senza toccare il bus.
  */
 
@@ -25,6 +26,9 @@ static const char *TAG = "METER";
 #define REG_FREQUENCY     0x0046
 #define REG_IMPORT_KWH    0x0048   // 0x0048 importata, 0x004A esportata
 #define REG_METER_ID      0x0014   // holding
+// DAC1100 V2: tensione, corrente e potenza come l'SDM120; il resto altrove
+#define DAC_REG_FREQUENCY 0x0030
+#define DAC_REG_IMPORT    0x0500   // 0x0500 importata, 0x0502 esportata, 0x0504 totale
 
 #define POLL_PERIOD_MS    1000
 #define ENERGY_EVERY_N    10       // energie e frequenza ogni 10 cicli
@@ -52,10 +56,33 @@ static esp_err_t sdm_read_basic(uint8_t id, sdm_basic_t *out)
     return ESP_OK;
 }
 
-static esp_err_t sdm_read_energy(uint8_t id, float *import_kwh, float *export_kwh)
+const char *meter_model_name(meter_model_t m)
+{
+    return m == METER_MODEL_SDM120 ? "SDM120M" : m == METER_MODEL_DAC1100 ? "DAC1100" : "";
+}
+
+static bool read_freq(uint8_t id, uint16_t reg, float *f)
+{
+    uint16_t r[2];
+    if (modbus_read_input(id, reg, 2, r) != ESP_OK) return false;
+    *f = modbus_regs_to_float(r);
+    return *f > 40.0f && *f < 70.0f;
+}
+
+// Riconosce il modello da dove sta la frequenza (l'SDM120 non ha 0x0030, il DAC1100 ha 0 in 0x0046)
+static meter_model_t detect_model(uint8_t id)
+{
+    float f;
+    meter_model_t m = read_freq(id, REG_FREQUENCY, &f) ? METER_MODEL_SDM120
+                    : read_freq(id, DAC_REG_FREQUENCY, &f) ? METER_MODEL_DAC1100 : METER_MODEL_UNKNOWN;
+    if (m != METER_MODEL_UNKNOWN) ESP_LOGI(TAG, "Misuratore ID %d: %s", id, meter_model_name(m));
+    return m;
+}
+
+static esp_err_t sdm_read_energy(uint8_t id, meter_model_t model, float *import_kwh, float *export_kwh)
 {
     uint16_t regs[4];
-    esp_err_t r = modbus_read_input(id, REG_IMPORT_KWH, 4, regs);
+    esp_err_t r = modbus_read_input(id, model == METER_MODEL_DAC1100 ? DAC_REG_IMPORT : REG_IMPORT_KWH, 4, regs);
     if (r != ESP_OK) return r;
     *import_kwh = modbus_regs_to_float(&regs[0]);
     *export_kwh = modbus_regs_to_float(&regs[2]);
@@ -98,6 +125,8 @@ static void poll_real(meter_data_t *d, bool energy, int grid_sign, int pv_sign)
     d->sim = false;
 
     d->grid_ok = sdm_read_basic(METER_ID_GRID, &g) == ESP_OK;
+    if (!d->grid_ok) d->grid_model = METER_MODEL_UNKNOWN;   // si riconosce di nuovo quando torna
+    else if (d->grid_model == METER_MODEL_UNKNOWN) d->grid_model = detect_model(METER_ID_GRID);
     if (d->grid_ok) {
         d->grid_w = grid_sign * g.power;
         d->grid_a = g.current;
@@ -108,6 +137,8 @@ static void poll_real(meter_data_t *d, bool energy, int grid_sign, int pv_sign)
     }
 
     d->pv_ok = sdm_read_basic(METER_ID_PV, &p) == ESP_OK;
+    if (!d->pv_ok) d->pv_model = METER_MODEL_UNKNOWN;
+    else if (d->pv_model == METER_MODEL_UNKNOWN) d->pv_model = detect_model(METER_ID_PV);
     if (d->pv_ok) {
         d->pv_w = pv_sign * p.power;
         d->pv_a = p.current;
@@ -120,17 +151,19 @@ static void poll_real(meter_data_t *d, bool energy, int grid_sign, int pv_sign)
 
     if (energy) {
         float imp, exp;
-        if (d->grid_ok && sdm_read_energy(METER_ID_GRID, &imp, &exp) == ESP_OK) {
+        if (d->grid_ok && sdm_read_energy(METER_ID_GRID, d->grid_model, &imp, &exp) == ESP_OK) {
             // se il verso è invertito, importata ed esportata si scambiano
             d->grid_import_kwh = grid_sign > 0 ? imp : exp;
             d->grid_export_kwh = grid_sign > 0 ? exp : imp;
         }
-        if (d->pv_ok && sdm_read_energy(METER_ID_PV, &imp, &exp) == ESP_OK) {
+        if (d->pv_ok && sdm_read_energy(METER_ID_PV, d->pv_model, &imp, &exp) == ESP_OK) {
             d->pv_kwh = pv_sign > 0 ? imp : exp;
         }
         uint16_t f[2];
         uint8_t id = d->grid_ok ? METER_ID_GRID : METER_ID_PV;
-        if ((d->grid_ok || d->pv_ok) && modbus_read_input(id, REG_FREQUENCY, 2, f) == ESP_OK) {
+        meter_model_t model = d->grid_ok ? d->grid_model : d->pv_model;
+        uint16_t freg = model == METER_MODEL_DAC1100 ? DAC_REG_FREQUENCY : REG_FREQUENCY;
+        if ((d->grid_ok || d->pv_ok) && modbus_read_input(id, freg, 2, f) == ESP_OK) {
             d->frequency = modbus_regs_to_float(f);
         }
     }
@@ -210,6 +243,11 @@ void meter_sim_set(const meter_sim_t *in)
 esp_err_t meter_change_id(uint8_t from, uint8_t to)
 {
     if (to < 1 || to > 247) return ESP_ERR_INVALID_ARG;
+    // il DAC1100 ha altri registri di configurazione: scrivere 0x0014 non e' sicuro
+    if (detect_model(from) == METER_MODEL_DAC1100) {
+        ESP_LOGW(TAG, "Cambio ID %d -> %d rifiutato: DAC1100, usare il menu del misuratore", from, to);
+        return ESP_ERR_NOT_SUPPORTED;
+    }
     esp_err_t r = modbus_write_float(from, REG_METER_ID, (float)to);
     ESP_LOGW(TAG, "Cambio ID SDM120M %d -> %d: %s", from, to, esp_err_to_name(r));
     return r;

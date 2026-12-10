@@ -5,6 +5,12 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### DAC1100 V2 meter
+- The DAC1100 V2 works in place of the SDM120M and is recognised by itself (frequency at `0x0030`
+  instead of `0x0046`): energies are read from `0x0500`/`0x0502`. The web page shows the model of
+  each meter and refuses the ID change on a DAC1100 (done from its own menu). Tested on the board:
+  voltage, power with its sign, imported and exported energy matching the meter's display.
+
 ### Power outage history and display on/off
 - Outage history (`power_log.c`, `ds1307.c`): start and end of the last 20 power outages, using
   the DS1307 clock of the board (coin cell optional) and the internet time. Shown on a BLACKOUT

@@ -63,6 +63,22 @@ collegamento con il FV in produzione: se la potenza RETE resta positiva mentre s
 `grid_sign` a −1 nella pagina web (*Verso misuratore rete*). Lo stesso vale per il FV con
 `pv_sign`. Il firmware non indovina il verso da solo.
 
+### Alternativa: DAC1100 V2
+
+Il DAC1100 V2 (monofase, 100 A, bidirezionale) è stato provato sulla scheda e funziona al posto
+dell'SDM120M. Il firmware lo riconosce da solo (dalla frequenza in `0x0030`) e la pagina web
+mostra il modello accanto a "OK".
+
+- Morsetti: L dal contatore (**IN**) sul **2**, L verso casa (**OUT**) sull'**1**, N su 3/4/5;
+  RS485 **8 = A**, **7 = B**, 6 = G (non necessario).
+- Stesse impostazioni di fabbrica: 2400 baud, 8N1, ID 1. **L'ID si cambia solo dal menu del
+  misuratore** (tasto premuto 5 s, password, voce `Id`): la pagina web rifiuta il cambio ID.
+- In immissione la potenza è negativa, come serve al firmware.
+- Registri (funzione 0x04, float32): tensione, corrente e potenza come l'SDM120M; frequenza
+  `0x0030`; energia importata `0x0500`, esportata `0x0502`, totale `0x0504`.
+
+Si possono anche mescolare i due modelli: ogni misuratore viene riconosciuto per conto suo.
+
 ## KC868-A6
 
 <img src="../images/oled_variants.png" width="520" alt="Pagine OLED: flussi di giorno, di sera e di notte, pagina dispositivo">

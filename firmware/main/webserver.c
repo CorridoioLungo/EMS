@@ -136,8 +136,8 @@ TR("Broker vuoto = MQTT spento. Con Home Assistant: componente aggiuntivo "
 "(l.learned?l.power+' W':(l.enabled?'" TR("da misurare", "not measured") "':''))+'</td><td>'+(l.enabled?M.map((m,k)=>'<button class='+(l.mode==k?'sel':'')+' onclick=mode('+i+','+k+')>'+m+'</button>').join(''):'')+"
 "'</td><td>'+(l.enabled&&l.learned?'<button onclick=forget('+i+')>" TR("Rimisura", "Re-measure") "</button>':'')+'</td></tr>'}).join('');"
 "$('log').innerHTML=c.log.map(e=>'<tr><td>'+Math.floor(e.t/60)+':'+String(e.t%60).padStart(2,'0')+'</td><td>'+esc(e.m)+'</td></tr>').join('');"
-"const nr='" TR("non risponde", "no answer") "';"
-"$('meters').innerHTML='" TR("Rete", "Grid") " (ID 1): '+(s.meter.grid_ok?'OK':nr)+' &middot; " TR("FV", "PV") " (ID 2): '+(s.meter.pv_ok?'OK':nr)+"
+"const nr='" TR("non risponde", "no answer") "',mo=x=>'OK'+(x?' ('+x+')':'');"
+"$('meters').innerHTML='" TR("Rete", "Grid") " (ID 1): '+(s.meter.grid_ok?mo(s.meter.grid_model):nr)+' &middot; " TR("FV", "PV") " (ID 2): '+(s.meter.pv_ok?mo(s.meter.pv_model):nr)+"
 "'<br>" TR("Tensione", "Voltage") " '+s.meter.v.toFixed(1)+' V &middot; " TR("Importata", "Imported") " '+s.meter.imp_kwh.toFixed(2)+' kWh &middot; "
 TR("Esportata", "Exported") " '+s.meter.exp_kwh.toFixed(2)+' kWh &middot; " TR("FV", "PV") " '+s.meter.pv_kwh.toFixed(2)+' kWh';"
 "const q=s.mqtt;$('mq_st').innerHTML=!q.uri?'<span class=off>" TR("spento (nessun broker)", "off (no broker)") "</span>':q.connected?'<span class=on>" TR("collegato", "connected") "</span>':"
@@ -447,9 +447,11 @@ static esp_err_t state_handler(httpd_req_t *req)
     OUT("{\"uptime\":%lld,\"display\":%s,", (long long)(esp_timer_get_time() / 1000000),
         ui_display_get() ? "true" : "false");
     OUT("\"meter\":{\"sim\":%s,\"grid_ok\":%s,\"pv_ok\":%s,\"grid_w\":%s,\"pv_w\":%s,\"house_w\":%s,"
-        "\"v\":%.1f,\"imp_kwh\":%.3f,\"exp_kwh\":%.3f,\"pv_kwh\":%.3f,\"errors\":%lu},",
+        "\"v\":%.1f,\"imp_kwh\":%.3f,\"exp_kwh\":%.3f,\"pv_kwh\":%.3f,\"errors\":%lu,"
+        "\"grid_model\":\"%s\",\"pv_model\":\"%s\"},",
         m.sim ? "true" : "false", m.grid_ok ? "true" : "false", m.pv_ok ? "true" : "false",
-        grid, pv, house, m.voltage, m.grid_import_kwh, m.grid_export_kwh, m.pv_kwh, (unsigned long)m.errors);
+        grid, pv, house, m.voltage, m.grid_import_kwh, m.grid_export_kwh, m.pv_kwh, (unsigned long)m.errors,
+        meter_model_name(m.grid_model), meter_model_name(m.pv_model));
     OUT("\"ctrl\":{\"status\":\"%s\",\"shedding\":%s,\"next\":%d,\"on_timer\":%d,\"off_timer\":%d,\"loads\":[",
         c->status, c->shedding ? "true" : "false", c->next_candidate, c->on_timer_s, c->off_timer_s);
     for (int i = 0; i < LOAD_COUNT; i++) {
@@ -645,7 +647,9 @@ static esp_err_t meter_id_handler(httpd_req_t *req)
         return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, TR("ID non validi (1-247)", "Invalid IDs (1-247)"));
     }
     esp_err_t r = meter_change_id((uint8_t)from, (uint8_t)to);
-    return httpd_resp_sendstr(req, r == ESP_OK ? TR("ID cambiato", "ID changed") : TR("Il misuratore non ha risposto", "The meter did not answer"));
+    return httpd_resp_sendstr(req, r == ESP_OK ? TR("ID cambiato", "ID changed")
+        : r == ESP_ERR_NOT_SUPPORTED ? TR("DAC1100: cambia l'ID dal menu del misuratore", "DAC1100: change the ID from the meter's menu")
+        : TR("Il misuratore non ha risposto", "The meter did not answer"));
 }
 
 esp_err_t webserver_start(void)

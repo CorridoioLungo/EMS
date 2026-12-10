@@ -63,6 +63,22 @@ connection with the PV producing: if the GRID power stays positive while exporti
 `grid_sign` to −1 on the web page (*Verso misuratore rete*). The same applies to the PV meter with
 `pv_sign`. The firmware does not guess the direction by itself.
 
+### Alternative: DAC1100 V2
+
+The DAC1100 V2 (single-phase, 100 A, bidirectional) has been tested on the board and works in place
+of the SDM120M. The firmware recognises it by itself (from the frequency at `0x0030`) and the web
+page shows the model next to "OK".
+
+- Terminals: L from the meter (**IN**) on **2**, L to the house (**OUT**) on **1**, N on 3/4/5;
+  RS485 **8 = A**, **7 = B**, 6 = G (not needed).
+- Same factory settings: 2400 baud, 8N1, ID 1. **The ID can only be changed from the meter's
+  menu** (hold the button 5 s, password, `Id` item): the web page refuses the ID change.
+- When exporting, the power is negative, as the firmware expects.
+- Registers (function 0x04, float32): voltage, current and power as on the SDM120M; frequency
+  `0x0030`; imported energy `0x0500`, exported `0x0502`, total `0x0504`.
+
+The two models can be mixed: each meter is recognised on its own.
+
 ## KC868-A6
 
 <img src="../images/oled_variants.png" width="520" alt="OLED pages: power flows by day, evening and night, device page">
