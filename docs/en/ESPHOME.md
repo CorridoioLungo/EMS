@@ -142,7 +142,7 @@ Main entities (English names with `lang/en.yaml`):
 | Grid power, PV power, House load | W; grid > 0 import, < 0 export |
 | Surplus for outlets | the surplus used by the logic, battery included |
 | Energy imported / exported / produced | kWh, usable in the Energy dashboard |
-| Grid voltage, Grid/PV current, Frequency | measurements |
+| Grid voltage, Grid/PV current, Frequency | measurements; voltage once a minute, at once if it changes by 3 V or more |
 | State, Last event | as on the web page of the ESP-IDF firmware |
 | Load shedding, Meter problem | binary sensors |
 | Grid/PV meter model, Modbus errors | diagnostics |

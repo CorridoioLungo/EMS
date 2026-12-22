@@ -5,6 +5,11 @@ on the real board by the maintainer.
 
 ## December 2026
 
+### Fewer voltage readings sent to Home Assistant
+- Both firmwares send the grid voltage once a minute (before: every second with ESPHome, every 5 s
+  over MQTT), and at once only if it appears, disappears or changes by 3 V or more. The first real
+  load test had stored almost 30,000 voltage values a day.
+
 ### Docs: two firmwares, to-do list
 - READMEs say up front that the project has two firmwares, ESP-IDF with MQTT and ESPHome with the
   native API, and that the DAC1100 V2 meter is supported. New to-do list for the field test and the

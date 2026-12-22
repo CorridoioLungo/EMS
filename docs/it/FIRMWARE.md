@@ -127,7 +127,7 @@ dispositivo *EMS KC868-A6*, con il link alla pagina web:
 | Entità | Tipo | Note |
 |---|---|---|
 | Potenza rete, Potenza FV, Consumo casa | sensor, W | rete positiva = prelievo |
-| Tensione rete | sensor, V | |
+| Tensione rete | sensor, V | una volta al minuto, subito se cambia di almeno 3 V |
 | Energia prelevata, Energia immessa, Energia prodotta | sensor, kWh | `total_increasing`: utilizzabili nella dashboard Energia |
 | Stato, Ultimo evento | sensor | testo dello stato del controllo e dell'ultimo evento |
 | Distacco, Problema misure | binary_sensor | distacco in corso; misuratori non letti |
@@ -162,7 +162,7 @@ della scheda, mostrato nella pagina web):
 | Topic | Verso | Contenuto |
 |---|---|---|
 | `status` | scheda → | `online` / `offline` (last will, retained) |
-| `sensor/<nome>` | scheda → | numero, ogni 5 s: `grid_power`, `pv_power`, `house_power`, `voltage`, `grid_import_kwh`, `grid_export_kwh`, `pv_kwh` |
+| `sensor/<nome>` | scheda → | numero, ogni 5 s (`voltage` ogni minuto): `grid_power`, `pv_power`, `house_power`, `voltage`, `grid_import_kwh`, `grid_export_kwh`, `pv_kwh` |
 | `ctrl` | scheda → | JSON `{"status","event","shedding","measure"}`, quando cambia |
 | `load/<n>` | scheda → | JSON `{"mode","on","state","power","enabled","hidden","name","priority"}` della presa n (1–6), quando cambia |
 | `params` | scheda → | JSON con tutti i parametri, quando cambia |

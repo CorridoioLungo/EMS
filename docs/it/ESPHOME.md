@@ -145,7 +145,7 @@ Entità principali (nomi in italiano; con `lang/en.yaml` in inglese):
 | Potenza rete, Potenza FV, Consumo casa | W; rete > 0 prelievo, < 0 immissione |
 | Surplus per le prese | il surplus che la logica usa, batteria compresa |
 | Energia prelevata / immessa / prodotta | kWh, adatte alla dashboard Energia |
-| Tensione rete, Corrente rete/FV, Frequenza | misure |
+| Tensione rete, Corrente rete/FV, Frequenza | misure; la tensione una volta al minuto, subito se cambia di almeno 3 V |
 | Stato, Ultimo evento | come la pagina web del firmware ESP-IDF |
 | Distacco, Problema misure | sensori binari |
 | Modello misuratore rete/FV, Errori Modbus | diagnostica |

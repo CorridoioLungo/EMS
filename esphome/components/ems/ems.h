@@ -185,6 +185,7 @@ class EmsComponent : public Component, public uart::UARTDevice {
   std::vector<uint8_t> rx_;
   uint32_t errors_{0};
   uint32_t errors_pub_ms_{0};
+  uint32_t voltage_pub_ms_{0};
   Meter grid_{1};
   Meter pv_{2};
   float frequency_{NAN};

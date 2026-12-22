@@ -50,6 +50,7 @@ static const float IDLE_RATIO = 0.3f;
 static const float IDLE_MIN_W = 50.0f;
 static const float LEARN_WEIGHT = 0.3f;
 static const int SWAP_SETTLE_S = 10;
+static const float VOLTAGE_JUMP_V = 3.0f;
 static const int BASELINE_MIN = 5;
 
 static float regs_to_float(const uint8_t *p) {
@@ -691,7 +692,16 @@ void EmsComponent::publish_() {
   pub(sensors_[S_PV_W], r1(pv_w_));
   pub(sensors_[S_HOUSE_W], r1(house_w_));
   pub(sensors_[S_SURPLUS_W], r1(surplus_w_));
-  pub(sensors_[S_VOLTAGE], r2(grid_.ok ? grid_.voltage : pv_.ok ? pv_.voltage : NAN, 10));
+  // tensione: una volta al minuto, subito solo se compare, sparisce o cambia di almeno 3 V
+  float volt = r2(grid_.ok ? grid_.voltage : pv_.ok ? pv_.voltage : NAN, 10);
+  if (sensors_[S_VOLTAGE] != nullptr) {
+    float last = sensors_[S_VOLTAGE]->state;
+    if (std::isnan(volt) != std::isnan(last) || fabsf(volt - last) >= VOLTAGE_JUMP_V ||
+        millis() - voltage_pub_ms_ >= 60000) {
+      voltage_pub_ms_ = millis();
+      pub(sensors_[S_VOLTAGE], volt);
+    }
+  }
   pub(sensors_[S_GRID_A], r2(grid_.ok ? grid_.current : NAN, 100));
   pub(sensors_[S_PV_A], r2(pv_.ok ? pv_.current : NAN, 100));
   pub(sensors_[S_FREQUENCY], r2(grid_.ok || pv_.ok ? frequency_ : NAN, 100));

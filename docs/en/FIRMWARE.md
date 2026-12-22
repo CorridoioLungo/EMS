@@ -127,7 +127,7 @@ appears by itself, with a link to the web page:
 | Entity | Type | Notes |
 |---|---|---|
 | Potenza rete, Potenza FV, Consumo casa | sensor, W | grid positive = import |
-| Tensione rete | sensor, V | |
+| Tensione rete | sensor, V | once a minute, at once if it changes by 3 V or more |
 | Energia prelevata, Energia immessa, Energia prodotta | sensor, kWh | `total_increasing`: usable in the Energy dashboard |
 | Stato, Ultimo evento | sensor | text of the control state and of the last event |
 | Distacco, Problema misure | binary_sensor | load shedding in progress; meters not read |
@@ -162,7 +162,7 @@ board's MAC, shown on the web page):
 | Topic | Direction | Content |
 |---|---|---|
 | `status` | board → | `online` / `offline` (last will, retained) |
-| `sensor/<name>` | board → | number, every 5 s: `grid_power`, `pv_power`, `house_power`, `voltage`, `grid_import_kwh`, `grid_export_kwh`, `pv_kwh` |
+| `sensor/<name>` | board → | number, every 5 s (`voltage` every minute): `grid_power`, `pv_power`, `house_power`, `voltage`, `grid_import_kwh`, `grid_export_kwh`, `pv_kwh` |
 | `ctrl` | board → | JSON `{"status","event","shedding","measure"}`, when it changes |
 | `load/<n>` | board → | JSON `{"mode","on","state","power","enabled","hidden","name","priority"}` for outlet n (1–6), when it changes |
 | `params` | board → | JSON with all parameters, when it changes |

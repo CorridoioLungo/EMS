@@ -605,6 +605,14 @@ void mqtt_manager_tick(void)
         for (size_t i = 0; i < sizeof(vals) / sizeof(vals[0]); i++) {
             bool missing = !vals[i].ok || isnan(vals[i].val);
             if (missing && vals[i].counter) continue;
+            if (strcmp(vals[i].key, "voltage") == 0) {
+                // tensione: una volta al minuto, prima solo se compare, sparisce o cambia di almeno 3 V
+                static float last_v = NAN;
+                float now_v = missing ? NAN : vals[i].val;
+                bool jump = isnan(now_v) != isnan(last_v) || fabsf(now_v - last_v) >= 3.0f;
+                if (!force && !jump && cycle % 60 != 0) continue;
+                last_v = now_v;
+            }
             snprintf(t, sizeof(t), "%s/sensor/%s", base, vals[i].key);
             if (missing) snprintf(v, sizeof(v), "None");
             else snprintf(v, sizeof(v), vals[i].fmt, vals[i].val);
